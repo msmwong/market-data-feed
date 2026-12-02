@@ -124,11 +124,14 @@ def quote_from_meta(ticker: str, session: str) -> dict | None:
         price = meta.get("regularMarketPrice")
         ts = meta.get("regularMarketTime")
         if price is None or ts is None or hist is None or not len(hist):
+            log.info("%s: metadata incomplete (price=%s, time=%s)", ticker, price, ts)
             return None
         tz = meta.get("exchangeTimezoneName") or "America/New_York"
         from zoneinfo import ZoneInfo
         mkt_date = datetime.fromtimestamp(int(ts), ZoneInfo(tz)).date().isoformat()
         if mkt_date != session:
+            log.info("%s: metadata says %s @ %s, not session %s",
+                     ticker, price, mkt_date, session)
             return None
         closes = hist["Close"].dropna()
         prev_date = closes.index[-1].date().isoformat()
