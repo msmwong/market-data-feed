@@ -143,7 +143,15 @@ def _treasury_rows() -> list[dict]:
                 continue
 
     months = _months_back(2)
-    candidates = []
+    year = date.today().year
+    candidates = [
+        ("csv", f"{TREASURY_BASE}/daily-treasury-rates.csv/{year}/all"
+                f"?type=daily_treasury_yield_curve&field_tdr_date_value={year}"
+                "&submit=time+series+1"),
+        ("csv", f"{TREASURY_BASE}/daily-treasury-rates.csv/{year}/all"
+                f"?type=daily_treasury_yield_curve&field_tdr_date_value={year}"
+                "&page&_format=csv"),
+    ]
     for m in months:
         candidates.append((
             "csv",
@@ -201,6 +209,31 @@ def _parse_treasury_xml(text: str) -> list[dict]:
     return out
 
 
+def _fred_yield(series: str) -> dict | None:
+    """Last two observations of a FRED series (CSV, no key needed)."""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+    try:
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
+        r.raise_for_status()
+    except Exception as e:  # noqa: BLE001
+        _err(f"FRED {series}: {e}")
+        return None
+    obs = []
+    for row in csv.reader(io.StringIO(r.text)):
+        if len(row) != 2:
+            continue
+        try:
+            obs.append((date.fromisoformat(row[0]), float(row[1])))
+        except ValueError:
+            continue  # header row or "." for missing days
+    if len(obs) < 2:
+        _err(f"FRED {series}: fewer than 2 observations")
+        return None
+    (d1, y1), (d0, y0) = obs[-1], obs[-2]
+    return {"yield": y1, "prev_yield": y0, "change_bp": round((y1 - y0) * 100, 1),
+            "close_date": d1.isoformat(), "source": f"FRED {series}"}
+
+
 def fetch_yields() -> dict:
     tenors = ["2y", "5y", "10y", "30y"]
     out = {t: {"yield": None, "prev_yield": None, "change_bp": None,
@@ -215,7 +248,10 @@ def fetch_yields() -> dict:
                       "source": "US Treasury par yield curve"}
         return out
 
-    _err("Treasury: fewer than 2 rows; using Yahoo yield indices (no 2y)")
+    _err("Treasury: fewer than 2 rows; using Yahoo yield indices and FRED")
+    fred = _fred_yield("DGS2")
+    if fred:
+        out["2y"] = fred
     for t, tk in YAHOO_YIELDS.items():
         q = quote(tk)
         if q["close"] is None:
@@ -335,7 +371,7 @@ def main() -> int:
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {
             "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
-            "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX fallback",
+            "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX and FRED DGS2 fallback",
             "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
             "calendar": "Forex Factory weekly calendar, USD high/medium impact",
         },
