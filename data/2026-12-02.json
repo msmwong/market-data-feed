@@ -1,0 +1,341 @@
+{
+  "session_date": "2026-12-02",
+  "generated_at_utc": "2026-12-02T22:26:26+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7401.2598,
+      "prev_close": 7404.2002,
+      "change": -2.9404,
+      "change_pct": -0.04,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 51257.3203,
+      "prev_close": 50935.3281,
+      "change": 321.9922,
+      "change_pct": 0.63,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 24689.0117,
+      "prev_close": 24800.0508,
+      "change": -111.0391,
+      "change_pct": -0.45,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2781.239,
+      "prev_close": 2766.0601,
+      "change": 15.179,
+      "change_pct": 0.55,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 151.72,
+      "prev_close": 156.67,
+      "change": -4.95,
+      "change_pct": -3.16,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 288.49,
+      "prev_close": 296.6,
+      "change": -8.11,
+      "change_pct": -2.73,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 350.95,
+      "prev_close": 351.19,
+      "change": -0.24,
+      "change_pct": -0.07,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 476.54,
+      "prev_close": 475.46,
+      "change": 1.08,
+      "change_pct": 0.23,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 139.87,
+      "prev_close": 137.5,
+      "change": 2.37,
+      "change_pct": 1.72,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 262.47,
+      "prev_close": 262.48,
+      "change": -0.01,
+      "change_pct": -0.0,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 646.3,
+      "prev_close": 647.97,
+      "change": -1.67,
+      "change_pct": -0.26,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 424.59,
+      "prev_close": 424.46,
+      "change": 0.13,
+      "change_pct": 0.03,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 340.36,
+      "prev_close": 341.86,
+      "change": -1.5,
+      "change_pct": -0.44,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 719.51,
+      "prev_close": 731.58,
+      "change": -12.07,
+      "change_pct": -1.65,
+      "close_date": "2026-12-02",
+      "prev_date": "2026-12-01",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": 4.864,
+      "prev_yield": 4.833,
+      "change_bp": 3.1,
+      "close_date": "2026-12-02",
+      "as_of": "2026-12-02T17:05:00.000-0500",
+      "source": "CNBC US2Y (last quote, not an official close)"
+    },
+    "5y": {
+      "yield": 4.919,
+      "prev_yield": 4.887,
+      "change_bp": 3.2,
+      "close_date": "2026-12-02",
+      "source": "Yahoo ^FVX"
+    },
+    "10y": {
+      "yield": 5.076,
+      "prev_yield": 5.054,
+      "change_bp": 2.2,
+      "close_date": "2026-12-02",
+      "source": "Yahoo ^TNX"
+    },
+    "30y": {
+      "yield": 5.425,
+      "prev_yield": 5.415,
+      "change_bp": 1.0,
+      "close_date": "2026-12-02",
+      "source": "Yahoo ^TYX"
+    }
+  },
+  "movers": [
+    {
+      "ticker": "MAAS",
+      "name": "Maase Inc.",
+      "close": 12.83,
+      "change_pct": 26.78,
+      "market_cap": 5673687552
+    },
+    {
+      "ticker": "SMMT",
+      "name": "Summit Therapeutics Inc.",
+      "close": 27.69,
+      "change_pct": 17.93,
+      "market_cap": 22145462272
+    },
+    {
+      "ticker": "NWL",
+      "name": "Newell Brands Inc.",
+      "close": 6.9,
+      "change_pct": 17.75,
+      "market_cap": 2939399936
+    },
+    {
+      "ticker": "ARGX",
+      "name": "argenx SE",
+      "close": 1145.67,
+      "change_pct": 16.1,
+      "market_cap": 72046690304
+    },
+    {
+      "ticker": "INFQ",
+      "name": "Infleqtion, Inc.",
+      "close": 9.18,
+      "change_pct": 13.9,
+      "market_cap": 2076947072
+    },
+    {
+      "ticker": "GTLB",
+      "name": "GitLab Inc.",
+      "close": 53.71,
+      "change_pct": 12.91,
+      "market_cap": 8948891648
+    },
+    {
+      "ticker": "QNT",
+      "name": "Quantinuum Inc.",
+      "close": 43.99,
+      "change_pct": 12.19,
+      "market_cap": 11784667136
+    },
+    {
+      "ticker": "MWH",
+      "name": "SOLV Energy, Inc.",
+      "close": 31.59,
+      "change_pct": 12.06,
+      "market_cap": 6403585536
+    },
+    {
+      "ticker": "PBLS",
+      "name": "Parabilis Medicines, Inc.",
+      "close": 41.06,
+      "change_pct": 11.85,
+      "market_cap": 5143086592
+    },
+    {
+      "ticker": "USAR",
+      "name": "USA Rare Earth, Inc.",
+      "close": 8.14,
+      "change_pct": 11.66,
+      "market_cap": 3055104512
+    }
+  ],
+  "calendar": [
+    {
+      "title": "ISM Manufacturing PMI",
+      "datetime": "2026-12-01T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "55.0",
+      "previous": "55.5"
+    },
+    {
+      "title": "JOLTS Job Openings",
+      "datetime": "2026-12-01T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "7.44M",
+      "previous": "7.52M"
+    },
+    {
+      "title": "ISM Services PMI",
+      "datetime": "2026-12-03T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "54.6",
+      "previous": "54.5"
+    },
+    {
+      "title": "Average Hourly Earnings m/m",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "0.3%",
+      "previous": "0.4%"
+    },
+    {
+      "title": "Non-Farm Employment Change",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "92K",
+      "previous": "165K"
+    },
+    {
+      "title": "Unemployment Rate",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "4.1%",
+      "previous": "4.1%"
+    },
+    {
+      "title": "Prelim UoM Consumer Sentiment",
+      "datetime": "2026-12-04T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "53.4",
+      "previous": "51.0"
+    },
+    {
+      "title": "Prelim UoM Inflation Expectations",
+      "datetime": "2026-12-04T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": "4.3%"
+    }
+  ],
+  "errors": [
+    "Treasury: every URL form failed",
+    "Treasury: fewer than 2 rows; using Yahoo yield indices and FRED"
+  ]
+}
