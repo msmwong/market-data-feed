@@ -287,7 +287,8 @@ def _cnbc_yield(symbol: str) -> dict | None:
         return None
     return {"yield": last, "prev_yield": prev,
             "change_bp": round((last - prev) * 100, 1),
-            "close_date": close_date, "source": f"CNBC {symbol}"}
+            "close_date": close_date, "as_of": stamp or None,
+            "source": f"CNBC {symbol} (last quote, not an official close)"}
 
 
 def _fred_yield(series: str) -> dict | None:
