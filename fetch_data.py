@@ -128,7 +128,12 @@ def quote_from_meta(ticker: str, session: str) -> dict | None:
             return None
         tz = meta.get("exchangeTimezoneName") or "America/New_York"
         from zoneinfo import ZoneInfo
-        mkt_date = datetime.fromtimestamp(int(ts), ZoneInfo(tz)).date().isoformat()
+        if hasattr(ts, "to_pydatetime"):          # pandas Timestamp
+            ts_dt = ts.to_pydatetime()
+            ts_dt = ts_dt.astimezone(ZoneInfo(tz)) if ts_dt.tzinfo else ts_dt
+        else:                                       # epoch seconds
+            ts_dt = datetime.fromtimestamp(int(ts), ZoneInfo(tz))
+        mkt_date = ts_dt.date().isoformat()
         if mkt_date != session:
             log.info("%s: metadata says %s @ %s, not session %s",
                      ticker, price, mkt_date, session)
@@ -264,6 +269,27 @@ def _parse_treasury_xml(text: str) -> list[dict]:
     return out
 
 
+def _cnbc_yield(symbol: str) -> dict | None:
+    """Last yield and previous close from CNBC's quote service (e.g. US2Y)."""
+    url = ("https://quote.cnbc.com/quote-html-webservice/restQuote/"
+           f"symbolType/symbol?symbols={symbol}&requestMethod=itv"
+           "&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1")
+    try:
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
+        r.raise_for_status()
+        q = r.json()["FormattedQuoteResult"]["FormattedQuote"][0]
+        last = float(str(q["last"]).rstrip("%"))
+        prev = float(str(q["previous_day_closing"]).rstrip("%"))
+        stamp = q.get("last_time") or ""
+        close_date = stamp[:10] if len(stamp) >= 10 else None
+    except Exception as e:  # noqa: BLE001
+        _err(f"CNBC {symbol}: {e}")
+        return None
+    return {"yield": last, "prev_yield": prev,
+            "change_bp": round((last - prev) * 100, 1),
+            "close_date": close_date, "source": f"CNBC {symbol}"}
+
+
 def _fred_yield(series: str) -> dict | None:
     """Last two observations of a FRED series (CSV, no key needed)."""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
@@ -311,9 +337,9 @@ def fetch_yields() -> dict:
         return out
 
     _err("Treasury: fewer than 2 rows; using Yahoo yield indices and FRED")
-    fred = _fred_yield("DGS2")
-    if fred:
-        out["2y"] = fred
+    two = _cnbc_yield("US2Y") or _fred_yield("DGS2")
+    if two:
+        out["2y"] = two
     for t, tk in YAHOO_YIELDS.items():
         q = quote(tk)
         if q["close"] is None:
@@ -458,7 +484,7 @@ def main() -> int:
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {
             "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
-            "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX and FRED DGS2 fallback",
+            "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
             "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
             "calendar": "Forex Factory weekly calendar, USD high/medium impact",
         },
