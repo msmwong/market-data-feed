@@ -1,9 +1,9 @@
 {
   "session_date": "2026-12-01",
-  "generated_at_utc": "2026-12-02T00:57:25+00:00",
+  "generated_at_utc": "2026-12-02T00:59:02+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
-    "yields": "U.S. Treasury daily par yield curve CSV",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX fallback",
     "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
     "calendar": "Forex Factory weekly calendar, USD high/medium impact"
   },
@@ -170,25 +170,29 @@
       "yield": null,
       "prev_yield": null,
       "change_bp": null,
-      "close_date": null
+      "close_date": null,
+      "source": null
     },
     "5y": {
-      "yield": null,
-      "prev_yield": null,
-      "change_bp": null,
-      "close_date": null
+      "yield": 4.887,
+      "prev_yield": 4.756,
+      "change_bp": 13.1,
+      "close_date": "2026-12-01",
+      "source": "Yahoo ^FVX"
     },
     "10y": {
-      "yield": null,
-      "prev_yield": null,
-      "change_bp": null,
-      "close_date": null
+      "yield": 5.054,
+      "prev_yield": 4.923,
+      "change_bp": 13.1,
+      "close_date": "2026-12-01",
+      "source": "Yahoo ^TNX"
     },
     "30y": {
-      "yield": null,
-      "prev_yield": null,
-      "change_bp": null,
-      "close_date": null
+      "yield": 5.415,
+      "prev_yield": 5.301,
+      "change_bp": 11.4,
+      "close_date": "2026-12-01",
+      "source": "Yahoo ^TYX"
     }
   },
   "movers": [
@@ -330,8 +334,7 @@
     }
   ],
   "errors": [
-    "Treasury CSV 2026: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
-    "Treasury CSV 2025: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv",
-    "Treasury: fewer than 2 rows, yields left empty"
+    "Treasury: every URL form failed",
+    "Treasury: fewer than 2 rows; using Yahoo yield indices (no 2y)"
   ]
 }
