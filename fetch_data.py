@@ -106,6 +106,50 @@ def quote(ticker: str) -> dict:
         return empty
 
 
+def quote_from_meta(ticker: str, session: str) -> dict | None:
+    """Close for `session` from Yahoo's regular-market quote metadata.
+
+    Used when the daily bars stop one day short (Yahoo drops the current
+    day's stock bar after the after-hours session ends). regularMarketPrice
+    is the official regular-session close once the market has shut, and the
+    last daily bar is then the previous session's close.
+    """
+    try:
+        t = yf.Ticker(ticker)
+        start = (date.today() - timedelta(days=14)).isoformat()
+        end = (date.today() + timedelta(days=1)).isoformat()
+        hist = t.history(start=start, end=end, interval="1d",
+                         auto_adjust=False, prepost=False)
+        meta = t.get_history_metadata() or {}
+        price = meta.get("regularMarketPrice")
+        ts = meta.get("regularMarketTime")
+        if price is None or ts is None or hist is None or not len(hist):
+            return None
+        tz = meta.get("exchangeTimezoneName") or "America/New_York"
+        from zoneinfo import ZoneInfo
+        mkt_date = datetime.fromtimestamp(int(ts), ZoneInfo(tz)).date().isoformat()
+        if mkt_date != session:
+            return None
+        closes = hist["Close"].dropna()
+        prev_date = closes.index[-1].date().isoformat()
+        if prev_date >= session:
+            return None
+        prev = float(closes.iloc[-1])
+        last = float(price)
+        return {
+            "close": round(last, 4),
+            "prev_close": round(prev, 4),
+            "change": round(last - prev, 4),
+            "change_pct": round((last - prev) / prev * 100.0, 2) if prev else None,
+            "close_date": session,
+            "prev_date": prev_date,
+            "via": "regularMarketPrice",
+        }
+    except Exception as e:  # noqa: BLE001
+        log.info("%s: metadata fallback failed: %s", ticker, e)
+        return None
+
+
 def fetch_indices() -> list[dict]:
     return [{"ticker": tk, "name": name, **quote(tk)} for tk, name in INDICES.items()]
 
@@ -388,6 +432,14 @@ def main() -> int:
             fresh = quote(row["ticker"])
             if fresh.get("close_date") == session:
                 row.update(fresh)
+
+    # Still behind: take the session close from the quote metadata.
+    for row in indices + top10:
+        if row.get("close_date") != session:
+            alt = quote_from_meta(row["ticker"], session)
+            if alt:
+                row.update(alt)
+                log.info("%s: used regularMarketPrice for %s", row["ticker"], session)
 
     # Flag anything whose last close still isn't the same session.
     for row in indices + top10:
