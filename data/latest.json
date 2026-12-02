@@ -1,9 +1,9 @@
 {
   "session_date": "2026-12-01",
-  "generated_at_utc": "2026-12-02T01:24:28+00:00",
+  "generated_at_utc": "2026-12-02T01:26:48+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
-    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX and FRED DGS2 fallback",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
     "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
     "calendar": "Forex Factory weekly calendar, USD high/medium impact"
   },
@@ -57,121 +57,131 @@
     {
       "ticker": "NVDA",
       "name": "Nvidia",
-      "close": 152.55,
-      "prev_close": 150.49,
-      "change": 2.06,
-      "change_pct": 1.37,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 156.67,
+      "prev_close": 152.55,
+      "change": 4.12,
+      "change_pct": 2.7,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "GOOG",
       "name": "Alphabet",
-      "close": 291.78,
-      "prev_close": 272.44,
-      "change": 19.34,
-      "change_pct": 7.1,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 296.6,
+      "prev_close": 291.78,
+      "change": 4.82,
+      "change_pct": 1.65,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "AAPL",
       "name": "Apple",
-      "close": 354.0,
-      "prev_close": 358.54,
-      "change": -4.54,
-      "change_pct": -1.27,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 351.19,
+      "prev_close": 354.0,
+      "change": -2.81,
+      "change_pct": -0.79,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "MSFT",
       "name": "Microsoft",
-      "close": 487.2,
-      "prev_close": 492.85,
-      "change": -5.65,
-      "change_pct": -1.15,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 475.46,
+      "prev_close": 487.2,
+      "change": -11.74,
+      "change_pct": -2.41,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "SPCX",
       "name": "SPCX",
-      "close": 137.92,
-      "prev_close": 133.59,
-      "change": 4.33,
-      "change_pct": 3.24,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 137.5,
+      "prev_close": 137.92,
+      "change": -0.42,
+      "change_pct": -0.3,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "AMZN",
       "name": "Amazon",
-      "close": 258.74,
-      "prev_close": 254.12,
-      "change": 4.62,
-      "change_pct": 1.82,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 262.48,
+      "prev_close": 258.74,
+      "change": 3.74,
+      "change_pct": 1.45,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "META",
       "name": "Meta Platforms",
-      "close": 633.47,
-      "prev_close": 628.96,
-      "change": 4.5099,
-      "change_pct": 0.72,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 647.97,
+      "prev_close": 633.47,
+      "change": 14.5,
+      "change_pct": 2.29,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "TSLA",
       "name": "Tesla",
-      "close": 413.73,
-      "prev_close": 400.0,
-      "change": 13.73,
-      "change_pct": 3.43,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 424.46,
+      "prev_close": 413.73,
+      "change": 10.73,
+      "change_pct": 2.59,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "AVGO",
       "name": "Broadcom",
-      "close": 324.3,
-      "prev_close": 312.34,
-      "change": 11.96,
-      "change_pct": 3.83,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 341.86,
+      "prev_close": 324.3,
+      "change": 17.56,
+      "change_pct": 5.41,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     },
     {
       "ticker": "MU",
       "name": "Micron Technology",
-      "close": 690.46,
-      "prev_close": 646.95,
-      "change": 43.51,
-      "change_pct": 6.73,
-      "close_date": "2026-11-30",
-      "prev_date": "2026-11-27",
-      "stale": true
+      "close": 731.58,
+      "prev_close": 690.46,
+      "change": 41.12,
+      "change_pct": 5.96,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "via": "regularMarketPrice",
+      "stale": false
     }
   ],
   "yields": {
     "2y": {
-      "yield": null,
-      "prev_yield": null,
-      "change_bp": null,
-      "close_date": null,
-      "source": null
+      "yield": 4.852,
+      "prev_yield": 4.833,
+      "change_bp": 1.9,
+      "close_date": "2026-12-01",
+      "source": "CNBC US2Y"
     },
     "5y": {
       "yield": 4.887,
@@ -335,17 +345,6 @@
   ],
   "errors": [
     "Treasury: every URL form failed",
-    "Treasury: fewer than 2 rows; using Yahoo yield indices and FRED",
-    "FRED DGS2: failed after 3 attempts",
-    "NVDA: last close 2026-11-30 != session 2026-12-01",
-    "GOOG: last close 2026-11-30 != session 2026-12-01",
-    "AAPL: last close 2026-11-30 != session 2026-12-01",
-    "MSFT: last close 2026-11-30 != session 2026-12-01",
-    "SPCX: last close 2026-11-30 != session 2026-12-01",
-    "AMZN: last close 2026-11-30 != session 2026-12-01",
-    "META: last close 2026-11-30 != session 2026-12-01",
-    "TSLA: last close 2026-11-30 != session 2026-12-01",
-    "AVGO: last close 2026-11-30 != session 2026-12-01",
-    "MU: last close 2026-11-30 != session 2026-12-01"
+    "Treasury: fewer than 2 rows; using Yahoo yield indices and FRED"
   ]
 }
