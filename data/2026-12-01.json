@@ -1,0 +1,337 @@
+{
+  "session_date": "2026-12-01",
+  "generated_at_utc": "2026-12-02T00:57:25+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve CSV",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7404.2002,
+      "prev_close": 7344.73,
+      "change": 59.4702,
+      "change_pct": 0.81,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 50935.3281,
+      "prev_close": 50823.7305,
+      "change": 111.5977,
+      "change_pct": 0.22,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 24800.0469,
+      "prev_close": 24479.2109,
+      "change": 320.8359,
+      "change_pct": 1.31,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2766.0564,
+      "prev_close": 2751.26,
+      "change": 14.7964,
+      "change_pct": 0.54,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 156.67,
+      "prev_close": 152.55,
+      "change": 4.12,
+      "change_pct": 2.7,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 296.6,
+      "prev_close": 291.78,
+      "change": 4.82,
+      "change_pct": 1.65,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 351.19,
+      "prev_close": 354.0,
+      "change": -2.81,
+      "change_pct": -0.79,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 475.46,
+      "prev_close": 487.2,
+      "change": -11.74,
+      "change_pct": -2.41,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 137.5,
+      "prev_close": 137.92,
+      "change": -0.42,
+      "change_pct": -0.3,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 262.48,
+      "prev_close": 258.74,
+      "change": 3.74,
+      "change_pct": 1.45,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 647.97,
+      "prev_close": 633.47,
+      "change": 14.5,
+      "change_pct": 2.29,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 424.46,
+      "prev_close": 413.73,
+      "change": 10.73,
+      "change_pct": 2.59,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 341.86,
+      "prev_close": 324.3,
+      "change": 17.56,
+      "change_pct": 5.41,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 731.58,
+      "prev_close": 690.46,
+      "change": 41.12,
+      "change_pct": 5.96,
+      "close_date": "2026-12-01",
+      "prev_date": "2026-11-30",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": null,
+      "prev_yield": null,
+      "change_bp": null,
+      "close_date": null
+    },
+    "5y": {
+      "yield": null,
+      "prev_yield": null,
+      "change_bp": null,
+      "close_date": null
+    },
+    "10y": {
+      "yield": null,
+      "prev_yield": null,
+      "change_bp": null,
+      "close_date": null
+    },
+    "30y": {
+      "yield": null,
+      "prev_yield": null,
+      "change_bp": null,
+      "close_date": null
+    }
+  },
+  "movers": [
+    {
+      "ticker": "BE",
+      "name": "Bloom Energy Corporation",
+      "close": 227.22,
+      "change_pct": 18.09,
+      "market_cap": 67179118592
+    },
+    {
+      "ticker": "FRVO",
+      "name": "Fervo Energy Company",
+      "close": 11.97,
+      "change_pct": 17.7,
+      "market_cap": 3531399936
+    },
+    {
+      "ticker": "CBRS",
+      "name": "Cerebras Systems Inc.",
+      "close": 116.77,
+      "change_pct": 17.29,
+      "market_cap": 28375500800
+    },
+    {
+      "ticker": "HUT",
+      "name": "Hut 8 Corp.",
+      "close": 64.92,
+      "change_pct": 15.21,
+      "market_cap": 7792837632
+    },
+    {
+      "ticker": "SMMT",
+      "name": "Summit Therapeutics Inc.",
+      "close": 23.48,
+      "change_pct": 15.04,
+      "market_cap": 18778456064
+    },
+    {
+      "ticker": "SLS",
+      "name": "SELLAS Life Sciences Group, Inc",
+      "close": 16.65,
+      "change_pct": 14.35,
+      "market_cap": 3615187456
+    },
+    {
+      "ticker": "MTZ",
+      "name": "MasTec, Inc.",
+      "close": 181.93,
+      "change_pct": 13.97,
+      "market_cap": 14609878016
+    },
+    {
+      "ticker": "PS",
+      "name": "Pershing Square Inc.",
+      "close": 36.18,
+      "change_pct": 12.5,
+      "market_cap": 14472000512
+    },
+    {
+      "ticker": "PRIM",
+      "name": "Primoris Services Corporation",
+      "close": 66.51,
+      "change_pct": 12.01,
+      "market_cap": 3493684224
+    },
+    {
+      "ticker": "OUST",
+      "name": "Ouster, Inc.",
+      "close": 33.04,
+      "change_pct": 11.85,
+      "market_cap": 2411826432
+    }
+  ],
+  "calendar": [
+    {
+      "title": "ISM Manufacturing PMI",
+      "datetime": "2026-12-01T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "55.0",
+      "previous": "55.5"
+    },
+    {
+      "title": "JOLTS Job Openings",
+      "datetime": "2026-12-01T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "7.44M",
+      "previous": "7.52M"
+    },
+    {
+      "title": "ISM Services PMI",
+      "datetime": "2026-12-03T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "54.6",
+      "previous": "54.5"
+    },
+    {
+      "title": "Average Hourly Earnings m/m",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "0.3%",
+      "previous": "0.4%"
+    },
+    {
+      "title": "Non-Farm Employment Change",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "92K",
+      "previous": "165K"
+    },
+    {
+      "title": "Unemployment Rate",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "4.1%",
+      "previous": "4.1%"
+    },
+    {
+      "title": "Prelim UoM Consumer Sentiment",
+      "datetime": "2026-12-04T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "53.4",
+      "previous": "51.0"
+    },
+    {
+      "title": "Prelim UoM Inflation Expectations",
+      "datetime": "2026-12-04T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": "4.3%"
+    }
+  ],
+  "errors": [
+    "Treasury CSV 2026: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+    "Treasury CSV 2025: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv",
+    "Treasury: fewer than 2 rows, yields left empty"
+  ]
+}
