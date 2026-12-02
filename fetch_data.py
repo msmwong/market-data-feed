@@ -82,8 +82,12 @@ def quote(ticker: str) -> dict:
     empty = {"close": None, "prev_close": None, "change": None,
              "change_pct": None, "close_date": None, "prev_date": None}
     try:
-        hist = yf.Ticker(ticker).history(period="10d", interval="1d",
-                                         auto_adjust=False)
+        # Explicit start/end: the period="10d" form sometimes drops the
+        # latest daily bar for stocks once after-hours trading has ended.
+        start = (date.today() - timedelta(days=14)).isoformat()
+        end = (date.today() + timedelta(days=1)).isoformat()
+        hist = yf.Ticker(ticker).history(start=start, end=end, interval="1d",
+                                         auto_adjust=False, prepost=False)
         closes = hist["Close"].dropna() if hist is not None and len(hist) else None
         if closes is None or len(closes) < 2:
             _err(f"{ticker}: fewer than 2 daily closes returned")
