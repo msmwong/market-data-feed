@@ -5,6 +5,11 @@ on:
     # 21:23 UTC Mon-Fri = 05:23 HKT Tue-Sat, after the 4pm ET close in both
     # EST and EDT. Minute 23 avoids the top-of-hour queue on GitHub's scheduler.
     - cron: "23 21 * * 1-5"
+    # Backups: GitHub sometimes skips scheduled runs. Each run exits early
+    # if today's session is already in data/latest.json and was written in
+    # the last few hours.
+    - cron: "37 21 * * 1-5"
+    - cron: "47 21 * * 1-5"
   workflow_dispatch: {}
 
 permissions:
@@ -26,12 +31,36 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - run: pip install -r requirements.txt
+      - name: Skip if this evening's data is already in
+        id: check
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+          done = False
+          try:
+              d = json.load(open("data/latest.json"))
+              gen = datetime.fromisoformat(d["generated_at_utc"])
+              done = datetime.now(timezone.utc) - gen < timedelta(hours=3) and not [
+                  r for r in d["indices"] + d["top10"] if r.get("stale")]
+          except Exception:
+              pass
+          if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+              done = False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"done={'true' if done else 'false'}\n")
+          print("already done" if done else "fetching")
+          PY
+
+      - if: steps.check.outputs.done != 'true'
+        run: pip install -r requirements.txt
 
       - name: Fetch data
+        if: steps.check.outputs.done != 'true'
         run: python fetch_data.py
 
       - name: Commit and push
+        if: steps.check.outputs.done != 'true'
         run: |
           git config user.name  "market-data-bot"
           git config user.email "market-data-bot@users.noreply.github.com"
