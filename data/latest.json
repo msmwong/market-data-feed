@@ -1,6 +1,6 @@
 {
   "session_date": "2026-12-01",
-  "generated_at_utc": "2026-12-02T01:06:59+00:00",
+  "generated_at_utc": "2026-12-02T01:12:45+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX and FRED DGS2 fallback",
