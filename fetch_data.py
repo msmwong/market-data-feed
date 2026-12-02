@@ -23,6 +23,7 @@ import io
 import json
 import logging
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -145,6 +146,9 @@ def _treasury_rows() -> list[dict]:
     months = _months_back(2)
     year = date.today().year
     candidates = [
+        # The form the user's local Treasury monitor uses (year filter).
+        ("xml", f"{TREASURY_BASE}/pages/xml?data=daily_treasury_yield_curve"
+                f"&field_tdr_date_value={year}"),
         ("csv", f"{TREASURY_BASE}/daily-treasury-rates.csv/{year}/all"
                 f"?type=daily_treasury_yield_curve&field_tdr_date_value={year}"
                 "&submit=time+series+1"),
@@ -166,7 +170,7 @@ def _treasury_rows() -> list[dict]:
 
     seen_xml_ok = False
     for kind, url in candidates:
-        if kind == "xml" and len(rows) >= 2:
+        if len(rows) >= 2:
             break
         try:
             r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
@@ -212,11 +216,18 @@ def _parse_treasury_xml(text: str) -> list[dict]:
 def _fred_yield(series: str) -> dict | None:
     """Last two observations of a FRED series (CSV, no key needed)."""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-    try:
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
-        r.raise_for_status()
-    except Exception as e:  # noqa: BLE001
-        _err(f"FRED {series}: {e}")
+    r = None
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=60)
+            r.raise_for_status()
+            break
+        except Exception as e:  # noqa: BLE001
+            r = None
+            log.info("FRED %s attempt %d: %s", series, attempt + 1, e)
+            time.sleep(10)
+    if r is None:
+        _err(f"FRED {series}: failed after 3 attempts")
         return None
     obs = []
     for row in csv.reader(io.StringIO(r.text)):
@@ -351,13 +362,30 @@ def main() -> int:
     movers = fetch_movers()
     calendar = fetch_calendar()
 
-    spx = next((i for i in indices if i["ticker"] == "^GSPC"), {})
-    session = spx.get("close_date")
-    if not session:
-        _err("S&P 500 close date missing; nothing reliable to publish")
+    # The session is the latest close date any ticker reports; a ticker
+    # (including the S&P 500 itself) can come back a day behind.
+    dates = [r["close_date"] for r in indices + top10 if r.get("close_date")]
+    if not dates:
+        _err("No close dates returned; nothing reliable to publish")
         return 1
+    session = max(dates)
 
-    # Flag anything whose last close isn't the same session as the S&P 500.
+    # Yahoo sometimes hands back the previous day's bar for a ticker. Re-fetch
+    # anything behind the S&P 500 a few times before giving up on it.
+    for attempt in range(4):
+        behind = [r for r in indices + top10
+                  if r.get("close_date") != session]
+        if not behind:
+            break
+        log.info("Re-fetching %d ticker(s) behind %s (attempt %d)",
+                 len(behind), session, attempt + 1)
+        time.sleep(20)
+        for row in behind:
+            fresh = quote(row["ticker"])
+            if fresh.get("close_date") == session:
+                row.update(fresh)
+
+    # Flag anything whose last close still isn't the same session.
     for row in indices + top10:
         row["stale"] = bool(row.get("close_date") and row["close_date"] != session)
         if row["stale"]:
