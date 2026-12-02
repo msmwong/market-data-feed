@@ -23,7 +23,8 @@ import io
 import json
 import logging
 import sys
-from datetime import date, datetime, timezone
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -110,47 +111,118 @@ def fetch_top10() -> list[dict]:
 
 # --------------------------------------------------------------------- yields
 
-def fetch_yields() -> dict:
-    want = {"2 Yr": "2y", "5 Yr": "5y", "10 Yr": "10y", "30 Yr": "30y"}
-    out = {v: {"yield": None, "prev_yield": None, "change_bp": None,
-               "close_date": None} for v in want.values()}
-    rows = []
-    year = date.today().year
-    for y in (year, year - 1):
-        url = ("https://home.treasury.gov/resource-center/data-chart-center/"
-               f"interest-rates/daily-treasury-rates.csv/{y}/all"
-               f"?type=daily_treasury_yield_curve&field_tdr_date_value={y}"
-               "&page&_format=csv")
+TREASURY_BASE = ("https://home.treasury.gov/resource-center/data-chart-center/"
+                 "interest-rates")
+# Yahoo yield indices, quoted in percent. No 2y index exists on Yahoo.
+YAHOO_YIELDS = {"5y": "^FVX", "10y": "^TNX", "30y": "^TYX"}
+
+
+def _months_back(n: int) -> list[str]:
+    d = date.today().replace(day=1)
+    out = []
+    for _ in range(n):
+        out.append(f"{d.year}{d.month:02d}")
+        d = (d.replace(day=1) - timedelta(days=1)).replace(day=1)
+    return out
+
+
+def _treasury_rows() -> list[dict]:
+    """Daily par yield curve rows, trying the Treasury's current URL forms.
+
+    Each row: {"date": date, "2y": float, "5y": ..., "10y": ..., "30y": ...}.
+    """
+    cols = {"2 Yr": "2y", "5 Yr": "5y", "10 Yr": "10y", "30 Yr": "30y"}
+    rows: list[dict] = []
+
+    def add_csv(text: str) -> None:
+        for raw in csv.DictReader(io.StringIO(text)):
+            try:
+                d = datetime.strptime(raw.get("Date", ""), "%m/%d/%Y").date()
+                rows.append({"date": d, **{v: float(raw[k]) for k, v in cols.items()}})
+            except (KeyError, TypeError, ValueError):
+                continue
+
+    months = _months_back(2)
+    candidates = []
+    for m in months:
+        candidates.append((
+            "csv",
+            f"{TREASURY_BASE}/daily-treasury-rates.csv/all/{m}"
+            f"?type=daily_treasury_yield_curve&field_tdr_date_value_month={m}"
+            "&page&_format=csv"))
+    for m in months:
+        candidates.append((
+            "xml",
+            f"{TREASURY_BASE}/pages/xml?data=daily_treasury_yield_curve"
+            f"&field_tdr_date_value_month={m}"))
+
+    seen_xml_ok = False
+    for kind, url in candidates:
+        if kind == "xml" and len(rows) >= 2:
+            break
         try:
             r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
             r.raise_for_status()
-            rows.extend(csv.DictReader(io.StringIO(r.text)))
         except Exception as e:  # noqa: BLE001
-            _err(f"Treasury CSV {y}: {e}")
-        if len(rows) >= 2:
-            break
-    if len(rows) < 2:
-        _err("Treasury: fewer than 2 rows, yields left empty")
+            log.info("Treasury %s %s: %s", kind, url, e)
+            continue
+        if kind == "csv":
+            add_csv(r.text)
+        else:
+            seen_xml_ok = True
+            rows.extend(_parse_treasury_xml(r.text))
+    if not rows and not seen_xml_ok:
+        _err("Treasury: every URL form failed")
+    # One row per date, oldest first.
+    by_date = {row["date"]: row for row in rows}
+    return [by_date[d] for d in sorted(by_date)]
+
+
+def _parse_treasury_xml(text: str) -> list[dict]:
+    tags = {"BC_2YEAR": "2y", "BC_5YEAR": "5y", "BC_10YEAR": "10y", "BC_30YEAR": "30y"}
+    out = []
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as e:
+        log.info("Treasury XML parse failed: %s", e)
+        return out
+    for props in root.iter():
+        if not props.tag.endswith("properties"):
+            continue
+        rec: dict = {}
+        for child in props:
+            name = child.tag.split("}")[-1]
+            if name == "NEW_DATE" and child.text:
+                rec["date"] = datetime.fromisoformat(child.text[:10]).date()
+            elif name in tags and child.text:
+                rec[tags[name]] = float(child.text)
+        if "date" in rec and all(v in rec for v in tags.values()):
+            out.append(rec)
+    return out
+
+
+def fetch_yields() -> dict:
+    tenors = ["2y", "5y", "10y", "30y"]
+    out = {t: {"yield": None, "prev_yield": None, "change_bp": None,
+               "close_date": None, "source": None} for t in tenors}
+    rows = _treasury_rows()
+    if len(rows) >= 2:
+        last, prev = rows[-1], rows[-2]
+        for t in tenors:
+            out[t] = {"yield": last[t], "prev_yield": prev[t],
+                      "change_bp": round((last[t] - prev[t]) * 100, 1),
+                      "close_date": last["date"].isoformat(),
+                      "source": "US Treasury par yield curve"}
         return out
 
-    def _d(row):
-        try:
-            return datetime.strptime(row.get("Date", ""), "%m/%d/%Y")
-        except ValueError:
-            return datetime.min
-
-    rows.sort(key=_d)
-    last, prev = rows[-1], rows[-2]
-    cdate = _d(last).date().isoformat()
-    for col, label in want.items():
-        try:
-            now, before = float(last[col]), float(prev[col])
-        except (KeyError, TypeError, ValueError):
-            _err(f"Treasury: missing {col}")
+    _err("Treasury: fewer than 2 rows; using Yahoo yield indices (no 2y)")
+    for t, tk in YAHOO_YIELDS.items():
+        q = quote(tk)
+        if q["close"] is None:
             continue
-        out[label] = {"yield": now, "prev_yield": before,
-                      "change_bp": round((now - before) * 100, 1),
-                      "close_date": cdate}
+        out[t] = {"yield": round(q["close"], 3), "prev_yield": round(q["prev_close"], 3),
+                  "change_bp": round((q["close"] - q["prev_close"]) * 100, 1),
+                  "close_date": q["close_date"], "source": f"Yahoo {tk}"}
     return out
 
 
@@ -263,7 +335,7 @@ def main() -> int:
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {
             "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
-            "yields": "U.S. Treasury daily par yield curve CSV",
+            "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX fallback",
             "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
             "calendar": "Forex Factory weekly calendar, USD high/medium impact",
         },
