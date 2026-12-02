@@ -18,7 +18,7 @@ numbers in the report come from data feeds and not from web pages.
 |---|---|---|
 | `indices` | S&P 500, Dow, Nasdaq Composite, Russell 2000: close, previous close, % change | Yahoo Finance via yfinance |
 | `top10` | NVDA, GOOG, AAPL, MSFT, SPCX, AMZN, META, TSLA, AVGO, MU: same fields | Yahoo Finance via yfinance |
-| `yields` | 2y, 5y, 10y, 30y: yield, previous, change in bp | U.S. Treasury par yield curve CSV |
+| `yields` | 2y, 5y, 10y, 30y: yield, previous, change in bp | U.S. Treasury par yield curve when reachable; otherwise Yahoo ^FVX/^TNX/^TYX and CNBC US2Y (or FRED DGS2) |
 | `movers` | Top 10 day gainers, price >= $5 and market cap >= $2bn | Yahoo Finance day_gainers screener |
 | `calendar` | This week's USD high/medium-impact releases with actual / forecast / previous | Forex Factory |
 | `errors` | Anything that failed or looked stale | |
