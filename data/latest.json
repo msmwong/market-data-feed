@@ -1,6 +1,6 @@
 {
   "session_date": "2026-12-03",
-  "generated_at_utc": "2026-12-03T21:01:02+00:00",
+  "generated_at_utc": "2026-12-04T10:41:45+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
@@ -11,9 +11,9 @@
     {
       "ticker": "^GSPC",
       "name": "S&P 500",
-      "close": 7405.8701,
+      "close": 7405.98,
       "prev_close": 7401.2598,
-      "change": 4.6104,
+      "change": 4.7202,
       "change_pct": 0.06,
       "close_date": "2026-12-03",
       "prev_date": "2026-12-02",
@@ -22,9 +22,9 @@
     {
       "ticker": "^DJI",
       "name": "Dow Jones Industrial Average",
-      "close": 51156.4609,
+      "close": 51156.8711,
       "prev_close": 51257.3203,
-      "change": -100.8594,
+      "change": -100.4492,
       "change_pct": -0.2,
       "close_date": "2026-12-03",
       "prev_date": "2026-12-02",
@@ -44,10 +44,10 @@
     {
       "ticker": "^RUT",
       "name": "Russell 2000",
-      "close": 2778.9993,
+      "close": 2778.7,
       "prev_close": 2781.24,
-      "change": -2.2407,
-      "change_pct": -0.08,
+      "change": -2.54,
+      "change_pct": -0.09,
       "close_date": "2026-12-03",
       "prev_date": "2026-12-02",
       "stale": false
@@ -167,33 +167,32 @@
   ],
   "yields": {
     "2y": {
-      "yield": 4.877,
-      "prev_yield": 4.866,
-      "change_bp": 1.1,
-      "close_date": "2026-12-03",
-      "as_of": "2026-12-03T16:00:47.000-0500",
-      "source": "CNBC US2Y (last quote, not an official close)"
-    },
-    "5y": {
-      "yield": 4.923,
-      "prev_yield": 4.919,
-      "change_bp": 0.4,
-      "close_date": "2026-12-03",
-      "source": "Yahoo ^FVX"
-    },
-    "10y": {
-      "yield": 5.076,
-      "prev_yield": 5.076,
+      "yield": 4.86,
+      "prev_yield": 4.86,
       "change_bp": 0.0,
       "close_date": "2026-12-03",
-      "source": "Yahoo ^TNX"
+      "source": "US Treasury par yield curve"
+    },
+    "5y": {
+      "yield": 4.92,
+      "prev_yield": 4.91,
+      "change_bp": 1.0,
+      "close_date": "2026-12-03",
+      "source": "US Treasury par yield curve"
+    },
+    "10y": {
+      "yield": 5.08,
+      "prev_yield": 5.07,
+      "change_bp": 1.0,
+      "close_date": "2026-12-03",
+      "source": "US Treasury par yield curve"
     },
     "30y": {
-      "yield": 5.418,
-      "prev_yield": 5.425,
-      "change_bp": -0.7,
+      "yield": 5.42,
+      "prev_yield": 5.42,
+      "change_bp": 0.0,
       "close_date": "2026-12-03",
-      "source": "Yahoo ^TYX"
+      "source": "US Treasury par yield curve"
     }
   },
   "movers": [
@@ -249,9 +248,9 @@
     {
       "ticker": "RBRK",
       "name": "Rubrik, Inc.",
-      "close": 118.84,
-      "change_pct": 16.5,
-      "market_cap": 24460664832
+      "close": 118.74,
+      "change_pct": 16.4,
+      "market_cap": 24440082432
     },
     {
       "ticker": "RGTI",
@@ -334,8 +333,5 @@
       "previous": "4.3%"
     }
   ],
-  "errors": [
-    "Treasury: every URL form failed",
-    "Treasury: fewer than 2 rows; using Yahoo yield indices and FRED"
-  ]
+  "errors": []
 }
