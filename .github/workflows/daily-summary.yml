@@ -1,9 +1,9 @@
 name: Daily market summary
 
-# Runs right after "Fetch market data" finishes (that job fires at 21:23,
-# 21:37 and 21:47 UTC Mon-Fri = 05:23-05:47 HKT Tue-Sat). The 22:15 UTC
-# schedule (06:15 HKT) is a backup in case workflow_run does not fire.
-# Uses GitHub Models via the built-in GITHUB_TOKEN (no AI API key needed).
+# Runs right after "Fetch market data" finishes (21:23 / 21:37 / 21:47 UTC
+# Mon-Fri = 05:23-05:47 HKT Tue-Sat). The 22:15 UTC schedule (06:15 HKT) is
+# a backup in case workflow_run does not fire. Pure Python + public RSS feeds
+# (zero AI API keys required).
 on:
   workflow_run:
     workflows: ["Fetch market data"]
@@ -27,7 +27,6 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 concurrency:
   group: daily-market-summary
@@ -51,7 +50,6 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
-          AI_MODEL: ${{ vars.AI_MODEL }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
           SKIP_FRESHNESS: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_freshness && '1' || '' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
