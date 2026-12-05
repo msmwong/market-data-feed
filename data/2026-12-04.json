@@ -1,0 +1,342 @@
+{
+  "session_date": "2026-12-04",
+  "generated_at_utc": "2026-12-05T02:57:05+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7297.0698,
+      "prev_close": 7405.98,
+      "change": -108.9102,
+      "change_pct": -1.47,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 50760.7891,
+      "prev_close": 51156.8711,
+      "change": -396.082,
+      "change_pct": -0.77,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 24186.7793,
+      "prev_close": 24773.0195,
+      "change": -586.2402,
+      "change_pct": -2.37,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2772.9048,
+      "prev_close": 2778.7,
+      "change": -5.7952,
+      "change_pct": -0.21,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 138.81,
+      "prev_close": 150.57,
+      "change": -11.76,
+      "change_pct": -7.81,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 281.75,
+      "prev_close": 287.74,
+      "change": -5.99,
+      "change_pct": -2.08,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 345.87,
+      "prev_close": 346.85,
+      "change": -0.98,
+      "change_pct": -0.28,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 450.0,
+      "prev_close": 467.11,
+      "change": -17.11,
+      "change_pct": -3.66,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 132.01,
+      "prev_close": 138.74,
+      "change": -6.73,
+      "change_pct": -4.85,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 254.52,
+      "prev_close": 258.78,
+      "change": -4.26,
+      "change_pct": -1.65,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 625.7,
+      "prev_close": 627.51,
+      "change": -1.81,
+      "change_pct": -0.29,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 410.65,
+      "prev_close": 424.76,
+      "change": -14.11,
+      "change_pct": -3.32,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 317.18,
+      "prev_close": 344.08,
+      "change": -26.9,
+      "change_pct": -7.82,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 727.08,
+      "prev_close": 761.1,
+      "change": -34.02,
+      "change_pct": -4.47,
+      "close_date": "2026-12-04",
+      "prev_date": "2026-12-03",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": 4.86,
+      "prev_yield": 4.86,
+      "change_bp": 0.0,
+      "close_date": "2026-12-03",
+      "source": "US Treasury par yield curve"
+    },
+    "5y": {
+      "yield": 4.92,
+      "prev_yield": 4.91,
+      "change_bp": 1.0,
+      "close_date": "2026-12-03",
+      "source": "US Treasury par yield curve"
+    },
+    "10y": {
+      "yield": 5.08,
+      "prev_yield": 5.07,
+      "change_bp": 1.0,
+      "close_date": "2026-12-03",
+      "source": "US Treasury par yield curve"
+    },
+    "30y": {
+      "yield": 5.42,
+      "prev_yield": 5.42,
+      "change_bp": 0.0,
+      "close_date": "2026-12-03",
+      "source": "US Treasury par yield curve"
+    }
+  },
+  "movers": [
+    {
+      "ticker": "ATRC",
+      "name": "AtriCure, Inc.",
+      "close": 66.02,
+      "change_pct": 23.89,
+      "market_cap": 3361889024
+    },
+    {
+      "ticker": "S",
+      "name": "SentinelOne, Inc.",
+      "close": 31.89,
+      "change_pct": 19.98,
+      "market_cap": 11099286528
+    },
+    {
+      "ticker": "DOCU",
+      "name": "DocuSign, Inc.",
+      "close": 88.28,
+      "change_pct": 15.07,
+      "market_cap": 16499747840
+    },
+    {
+      "ticker": "VSXY",
+      "name": "Victorias Secret & Co.",
+      "close": 75.92,
+      "change_pct": 9.62,
+      "market_cap": 6063567872
+    },
+    {
+      "ticker": "FTNT",
+      "name": "Fortinet, Inc.",
+      "close": 178.25,
+      "change_pct": 8.31,
+      "market_cap": 130962014208
+    },
+    {
+      "ticker": "TTAN",
+      "name": "ServiceTitan, Inc.",
+      "close": 77.08,
+      "change_pct": 8.08,
+      "market_cap": 7435746304
+    },
+    {
+      "ticker": "AKAM",
+      "name": "Akamai Technologies, Inc.",
+      "close": 108.82,
+      "change_pct": 7.28,
+      "market_cap": 15695017984
+    },
+    {
+      "ticker": "ETON",
+      "name": "Eton Pharmaceuticals, Inc.",
+      "close": 72.16,
+      "change_pct": 6.92,
+      "market_cap": 2081254400
+    },
+    {
+      "ticker": "DFTX",
+      "name": "Definium Therapeutics, Inc.",
+      "close": 35.81,
+      "change_pct": 6.83,
+      "market_cap": 4902386688
+    },
+    {
+      "ticker": "PBLS",
+      "name": "Parabilis Medicines, Inc.",
+      "close": 41.88,
+      "change_pct": 6.11,
+      "market_cap": 5245797888
+    }
+  ],
+  "calendar": [
+    {
+      "title": "ISM Manufacturing PMI",
+      "datetime": "2026-12-01T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "55.0",
+      "previous": "55.5"
+    },
+    {
+      "title": "JOLTS Job Openings",
+      "datetime": "2026-12-01T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "7.44M",
+      "previous": "7.52M"
+    },
+    {
+      "title": "ISM Services PMI",
+      "datetime": "2026-12-03T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "54.6",
+      "previous": "54.5"
+    },
+    {
+      "title": "Average Hourly Earnings m/m",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "0.3%",
+      "previous": "0.4%"
+    },
+    {
+      "title": "Non-Farm Employment Change",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "92K",
+      "previous": "165K"
+    },
+    {
+      "title": "Unemployment Rate",
+      "datetime": "2026-12-04T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "4.1%",
+      "previous": "4.1%"
+    },
+    {
+      "title": "Prelim UoM Consumer Sentiment",
+      "datetime": "2026-12-04T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "53.4",
+      "previous": "51.0"
+    },
+    {
+      "title": "Prelim UoM Inflation Expectations",
+      "datetime": "2026-12-04T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": "4.3%"
+    }
+  ],
+  "errors": [
+    "Treasury 2y: curve date 2026-12-03 != session 2026-12-04",
+    "Treasury 5y: curve date 2026-12-03 != session 2026-12-04",
+    "Treasury 10y: curve date 2026-12-03 != session 2026-12-04",
+    "Treasury 30y: curve date 2026-12-03 != session 2026-12-04"
+  ]
+}
