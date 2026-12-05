@@ -9,7 +9,7 @@ on:
     workflows: ["Fetch market data"]
     types: [completed]
   schedule:
-    - cron: "15 22 * * 1-5"
+    - cron: "15 22 * * 0-5"
   workflow_dispatch:
     inputs:
       dry_run:
