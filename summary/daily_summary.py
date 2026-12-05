@@ -1,19 +1,20 @@
-"""Daily market summary: build from data/latest.json + Gemini (Google Search
-grounding) narrative, render inline-styled HTML, email via Gmail SMTP.
+"""Daily market summary: build from data/latest.json + public RSS news +
+GitHub Models (uses built-in GITHUB_TOKEN, no external AI API key required),
+render inline-styled HTML, email via Gmail SMTP.
 
 Runs in GitHub Actions (see .github/workflows/daily-summary.yml).
 Standard library only.
 
 Environment:
-  GEMINI_API_KEY      required unless NARRATIVE_FILE is set
-  GEMINI_MODEL        default gemini-flash-latest
+  GITHUB_TOKEN        provided automatically by GitHub Actions (models: read)
+  AI_MODEL            default openai/gpt-4o-mini (GitHub Models catalog)
   GMAIL_USER          required unless DRY_RUN=1 (sender Gmail address)
   GMAIL_APP_PASSWORD  required unless DRY_RUN=1
   MAIL_TO             required unless DRY_RUN=1 (comma-separated recipients)
   FEED_REPO           default msmwong/market-data-feed
-  GITHUB_TOKEN        optional, used for the GitHub contents API
   DRY_RUN=1           build the report but do not send email
   FORCE=1             send even if today's summary is already in Sent
+  SKIP_FRESHNESS=1    use data/latest.json as-is without waiting 15 minutes
   FEED_FILE           read the feed from a local file (testing)
   NARRATIVE_FILE      read the narrative JSON from a local file (testing)
   OUT_DIR             default reports
@@ -32,9 +33,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
-from email.utils import make_msgid
+from email.utils import make_msgid, parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 NY = ZoneInfo("America/New_York")
@@ -43,10 +45,12 @@ HK = ZoneInfo("Asia/Hong_Kong")
 FEED_REPO = os.environ.get("FEED_REPO", "msmwong/market-data-feed")
 GMAIL_USER = os.environ.get("GMAIL_USER", "").strip()
 MAIL_TO = [a.strip() for a in os.environ.get("MAIL_TO", "").split(",") if a.strip()]
-MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
+AI_MODEL = os.environ.get("AI_MODEL") or "openai/gpt-4o-mini"
+AI_ENDPOINT = "https://models.github.ai/inference/chat/completions"
 OUT_DIR = os.environ.get("OUT_DIR", "reports")
 DRY_RUN = os.environ.get("DRY_RUN", "") not in ("", "0", "false")
 FORCE = os.environ.get("FORCE", "") not in ("", "0", "false")
+SKIP_FRESHNESS = os.environ.get("SKIP_FRESHNESS", "") not in ("", "0", "false")
 
 FEED_TRIES = 4
 FEED_WAIT_S = 300
@@ -101,7 +105,7 @@ def _last_weekday(y: int, month: int, weekday: int) -> date:
     return d - timedelta(days=(d.weekday() - weekday) % 7)
 
 
-def _observed(d: date) -> date | None:
+def _observed(d: date) -> date:
     if d.weekday() == 5:
         return d - timedelta(days=1)
     if d.weekday() == 6:
@@ -114,7 +118,7 @@ def nyse_holidays(y: int) -> dict[date, str]:
     ny = date(y, 1, 1)
     if ny.weekday() == 6:
         h[ny + timedelta(days=1)] = "New Year's Day"
-    elif ny.weekday() != 5:  # NYSE does not close the Friday before
+    elif ny.weekday() != 5:
         h[ny] = "New Year's Day"
     h[_nth_weekday(y, 1, 0, 3)] = "Martin Luther King Jr. Day"
     h[_nth_weekday(y, 2, 0, 3)] = "Washington's Birthday"
@@ -146,34 +150,22 @@ def last_completed_weekday(now_ny: datetime) -> date:
 # HTTP helpers
 # --------------------------------------------------------------------------
 
-def http_get(url: str, headers: dict | None = None, timeout: int = 30) -> bytes:
+def http_get(url: str, headers: dict | None = None, timeout: int = 20) -> bytes:
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (daily-market-summary)", **(headers or {})})
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) daily-market-summary",
+        **(headers or {}),
+    })
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
 
-def http_post_json(url: str, payload: dict, timeout: int = 240) -> dict:
+def http_post_json(url: str, payload: dict, headers: dict | None = None,
+                   timeout: int = 120) -> dict:
     req = urllib.request.Request(
         url, data=json.dumps(payload).encode(), method="POST",
-        headers={"Content-Type": "application/json"})
+        headers={"Content-Type": "application/json", **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
-
-
-def link_ok(url: str) -> bool:
-    if not url or not url.startswith(("http://", "https://")):
-        return False
-    try:
-        req = urllib.request.Request(url, headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            return r.status < 400
-    except urllib.error.HTTPError as e:
-        # Many news sites block bots with 401/403 although the page exists.
-        return e.code in (401, 403, 429)
-    except Exception:
-        return False
 
 
 # --------------------------------------------------------------------------
@@ -214,6 +206,10 @@ def feed_fresh(feed: dict, expected: date) -> tuple[bool, str]:
 
 
 def load_feed(expected: date) -> tuple[dict | None, str]:
+    if SKIP_FRESHNESS:
+        feed = fetch_feed()
+        log("SKIP_FRESHNESS=1: using latest.json without freshness wait")
+        return feed, "skip_freshness"
     last_reason = ""
     for attempt in range(1, FEED_TRIES + 1):
         try:
@@ -245,35 +241,146 @@ def print_feed(feed: dict) -> None:
 
 
 # --------------------------------------------------------------------------
-# Gemini
+# Step 2: public RSS news fetcher (no API key required)
 # --------------------------------------------------------------------------
 
-def gemini(prompt: str, search: bool = True) -> tuple[str, list[dict]]:
-    key = os.environ["GEMINI_API_KEY"]
-    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-           f"{MODEL}:generateContent?key={urllib.parse.quote(key)}")
-    payload: dict = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3},
+def parse_rss(url: str, max_items: int = 8, max_age_hours: int | None = 36) -> list[dict]:
+    try:
+        raw = http_get(url, timeout=15)
+        root = ET.fromstring(raw)
+    except Exception as e:
+        log(f"RSS fetch failed ({url[:70]}): {e}")
+        return []
+    now = datetime.now(timezone.utc)
+    items = []
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        pub = (item.findtext("pubDate") or "").strip()
+        src_el = item.find("source")
+        source = (src_el.text or "").strip() if src_el is not None else ""
+        if not title or not link:
+            continue
+        if max_age_hours is not None and pub:
+            try:
+                dt = parsedate_to_datetime(pub)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                if now - dt > timedelta(hours=max_age_hours):
+                    continue
+            except Exception:
+                pass
+        if not source:
+            source = urllib.parse.urlparse(link).netloc.replace("www.", "")
+        items.append({"title": title, "url": link, "source": source, "pub": pub})
+        if len(items) >= max_items:
+            break
+    return items
+
+
+def gnews(query: str, max_items: int = 6, max_age_hours: int | None = 36) -> list[dict]:
+    q = urllib.parse.quote(query)
+    return parse_rss(
+        f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en",
+        max_items=max_items, max_age_hours=max_age_hours,
+    )
+
+
+def yfin_rss(tickers: list[str], max_items: int = 12) -> list[dict]:
+    if not tickers:
+        return []
+    s = urllib.parse.quote(",".join(tickers))
+    return parse_rss(
+        f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={s}&region=US&lang=en-US",
+        max_items=max_items, max_age_hours=36,
+    )
+
+
+def gather_news(feed: dict) -> tuple[str, dict[str, tuple[str, str]]]:
+    """Fetch recent public headlines and return (compact prompt text, url map)."""
+    top10 = [r["ticker"] for r in feed.get("top10", []) if r.get("ticker")]
+    movers = [m["ticker"] for m in feed.get("movers", []) if m.get("ticker")]
+
+    buckets: list[tuple[str, list[dict]]] = [
+        ("US market wrap & sectors",
+         gnews("US stock market S&P 500 Nasdaq close sectors when:1d", 8) +
+         parse_rss("https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069", 5)),
+        ("US macro releases (last 24h)",
+         gnews("US economic data payrolls OR CPI OR PPI OR PMI OR retail sales OR GDP OR jobless claims when:1d", 6, 30)),
+        ("Federal Reserve commentary (last 24h)",
+         gnews("Federal Reserve Powell OR Fed governor OR Fed president rates when:1d", 5, 30) +
+         parse_rss("https://www.federalreserve.gov/feeds/press_all.xml", 4, 30)),
+        ("Upcoming US week-ahead events",
+         gnews("US economic calendar week ahead CPI OR Fed OR earnings when:3d", 5, 96)),
+        ("Top 10 large-cap news", yfin_rss(top10, 14)),
+        ("US market movers news", yfin_rss(movers[:10], 14)),
+    ]
+
+    # For movers with no Yahoo headline, do one combined Google News query for top 5.
+    if movers:
+        mq = " OR ".join(f"{t} stock" for t in movers[:5])
+        buckets.append(("Top movers extra headlines", gnews(f"({mq}) when:1d", 8)))
+
+    seen: set[str] = set()
+    lines: list[str] = []
+    # Map short ID -> (source_name, url) so the model cites exact verified URLs.
+    url_map: dict[str, tuple[str, str]] = {}
+    idx = 0
+    for label, items in buckets:
+        section_lines = []
+        for it in items:
+            key = re.sub(r"\W+", "", it["title"].lower())[:60]
+            if key in seen:
+                continue
+            seen.add(key)
+            idx += 1
+            ref = f"R{idx}"
+            url_map[ref] = (it["source"], it["url"])
+            section_lines.append(f"[{ref}] ({it['source']}) {it['title']}")
+        if section_lines:
+            lines.append(f"## {label}")
+            lines.extend(section_lines)
+    text = "\n".join(lines)
+    # Keep well inside GitHub Models free-tier 8K input token limit.
+    if len(text) > 12000:
+        text = text[:12000] + "\n...(truncated)"
+    log(f"Gathered {idx} unique headlines ({len(text)} chars)")
+    return text, url_map
+
+
+# --------------------------------------------------------------------------
+# GitHub Models (uses GITHUB_TOKEN, no external API key)
+# --------------------------------------------------------------------------
+
+def call_ai(system_prompt: str, user_prompt: str) -> str:
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is not set (needed for GitHub Models)")
+    payload = {
+        "model": AI_MODEL,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": 0.3,
+        "response_format": {"type": "json_object"},
     }
-    if search:
-        payload["tools"] = [{"google_search": {}}]
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+    }
     err = None
     for attempt in range(3):
         try:
-            resp = http_post_json(url, payload)
-            cand = resp["candidates"][0]
-            text = "".join(p.get("text", "") for p in cand["content"]["parts"])
-            chunks = [c.get("web", {}) for c in
-                      cand.get("groundingMetadata", {}).get("groundingChunks", [])]
-            return text, chunks
+            resp = http_post_json(AI_ENDPOINT, payload, headers=headers)
+            return resp["choices"][0]["message"]["content"]
         except urllib.error.HTTPError as e:
             err = f"HTTP {e.code}: {e.read()[:500]!r}"
         except Exception as e:
             err = repr(e)
-        log(f"Gemini attempt {attempt + 1} failed: {err}")
-        time.sleep(20 * (attempt + 1))
-    raise RuntimeError(f"Gemini failed: {err}")
+        log(f"GitHub Models attempt {attempt + 1} failed: {err}")
+        time.sleep(15 * (attempt + 1))
+    raise RuntimeError(f"GitHub Models failed: {err}")
 
 
 def parse_json(text: str) -> dict:
@@ -317,39 +424,41 @@ def recent_calendar(feed: dict, now_utc: datetime, hours: int = 24) -> list[dict
     return out
 
 
-NARRATIVE_PROMPT = """You are a senior US equity and macro strategist writing for an
-institutional investor in Hong Kong. Today is {today_hkt} (Hong Kong). The US cash
-session being covered is {session} (New York). Use Google Search to find out why
-the market moved, the catalyst for each mover, news on the large caps, sector
-leadership, US macro data released and Fed official comments in the 24 hours
-before {now_utc} UTC, and the key US data and events in the coming week.
+SYSTEM_PROMPT = (
+    "You are a senior US equity and macro strategist writing for an institutional "
+    "investor in Hong Kong. Return ONLY valid JSON matching the requested schema. "
+    "Extract facts strictly from the provided market data, calendar, and headlines; "
+    "never invent numbers, dates, or catalysts. Plain, natural English, terse and "
+    "specific. No em dashes, no emoji, no AI filler words (delve, pivotal, "
+    "underscores, landscape, notably, it's worth noting), no tidy groups of three, "
+    "no wrap-up sentences."
+)
 
-MARKET DATA (authoritative; use these figures exactly, do not search for prices):
+NARRATIVE_PROMPT = """Today is {today_hkt} (Hong Kong). The US cash session covered is {session} (New York).
+
+MARKET DATA (authoritative; copy figures exactly, never invent prices):
 {digest}
 
 US calendar entries released in the last 24 hours (from the data feed):
 {calendar}
 
+RECENT PUBLIC HEADLINES (each tagged [R#]; cite the matching ref ID in macro_data and fed_comments):
+{headlines}
+
 Rules:
-- Extract, never infer. Do not invent figures. Only use numbers that appear in the
-  market data above or in a page you found. Otherwise write N/A.
-- Paraphrase in your own words; never copy sentences from articles.
-- Plain, natural English, terse and specific. No em dashes. No emoji. Do not use
-  these words: delve, pivotal, underscores, landscape, notably, "it's worth noting".
-  No tidy groups of three. No wrap-up sentences.
-- Mover notes: 15 words or fewer, or exactly "No clear catalyst".
-- Large-cap and index notes: short; empty string "" if there was no specific news.
-- macro_data: only releases in the last 24 hours, max 5. Give the real URL of the
-  page you used (official agency release or a reputable news page).
-- fed_comments: only Fed officials' comments in the last 24 hours, max 5, each with
-  the real URL of the page you used.
-- events_to_watch: max 5, upcoming, each with a date (YYYY-MM-DD).
+- Only state catalysts or facts supported by the headlines or calendar above.
+- Paraphrase in your own words; never copy headline text verbatim.
+- Mover notes: 15 words or fewer, or exactly "No clear catalyst" if no headline explains the move.
+- Large-cap, index, and yield notes: short; empty string "" if there was no specific news.
+- macro_data: only releases from the last 24 hours, max 5. Set "ref" to the matching [R#] tag (e.g. "R3") or "" if none.
+- fed_comments: only Fed officials' comments in the last 24 hours, max 5, each with "ref" set to the matching [R#] tag. If none in headlines, return [].
+- events_to_watch: max 5 upcoming events with dates (YYYY-MM-DD).
 - executive_summary: exactly 5 bullets, each under 30 words.
 - sector_leadership: exactly 3 bullets.
 - market_tone must be one of: Risk-on, Risk-off, Mixed.
 - session_focus must be one of: Macro, Earnings, Rates, Sector leadership.
 
-Reply with ONLY one JSON object, no markdown fences, in this shape:
+Return ONLY one JSON object in this exact shape:
 {{
  "market_tone": "...",
  "session_focus": "...",
@@ -360,79 +469,47 @@ Reply with ONLY one JSON object, no markdown fences, in this shape:
  "top10_notes": {{"<ticker>": "..."}},
  "mover_notes": {{"<ticker>": "..."}},
  "sector_leadership": ["...", "...", "..."],
- "macro_data": [{{"name": "...", "actual": "...", "forecast": "...", "source_name": "...", "url": "https://..."}}],
- "fed_comments": [{{"text": "...", "source_name": "...", "url": "https://..."}}],
+ "macro_data": [{{"name": "...", "actual": "...", "forecast": "...", "source_name": "...", "ref": "R1"}}],
+ "fed_comments": [{{"text": "...", "source_name": "...", "ref": "R2"}}],
  "events_to_watch": [{{"date": "YYYY-MM-DD", "text": "..."}}]
 }}
 """
 
-FALLBACK_PROMPT = """Use Google Search to find end-of-day US market data for the
-session dated {session}. Prefer stockanalysis.com history pages and take only the
-row dated {session}. Do not guess: use null for anything you cannot find.
-Reply with ONLY one JSON object:
-{{
- "indices": [{{"ticker": "^GSPC", "name": "S&P 500", "close": 0, "change_pct": 0}},
-             {{"ticker": "^DJI", "name": "Dow Jones Industrial Average", "close": 0, "change_pct": 0}},
-             {{"ticker": "^IXIC", "name": "Nasdaq Composite", "close": 0, "change_pct": 0}},
-             {{"ticker": "^RUT", "name": "Russell 2000", "close": 0, "change_pct": 0}}],
- "top10": [{{"ticker": "...", "name": "...", "close": 0, "change_pct": 0}}],
- "yields": {{"2y": {{"yield": 0, "change_bp": 0, "source": "..."}},
-            "5y": {{"yield": 0, "change_bp": 0, "source": "..."}},
-            "10y": {{"yield": 0, "change_bp": 0, "source": "..."}},
-            "30y": {{"yield": 0, "change_bp": 0, "source": "..."}}}},
- "movers": [{{"ticker": "...", "name": "...", "change_pct": 0}}]
-}}
-The top10 tickers are: {tickers}. Movers are the session's top US gainers with price
->= $5 and market cap >= $2bn (max 10).
-"""
 
-
-def web_fallback_feed(session: date, tickers: list[str]) -> dict:
-    text, _ = gemini(FALLBACK_PROMPT.format(session=session, tickers=", ".join(tickers)))
-    d = parse_json(text)
-    for r in d.get("indices", []) + d.get("top10", []):
-        r.setdefault("stale", False)
-    d["session_date"] = session.isoformat()
-    d["generated_at_utc"] = None
-    d.setdefault("calendar", [])
-    d["errors"] = []
-    return d
-
-
-def build_narrative(feed: dict, session: date, now_utc: datetime) -> tuple[dict, list[dict]]:
+def build_narrative(feed: dict, session: date,
+                    now_utc: datetime) -> tuple[dict, dict[str, tuple[str, str]]]:
     if os.environ.get("NARRATIVE_FILE"):
         with open(os.environ["NARRATIVE_FILE"], encoding="utf-8") as f:
-            return json.load(f), []
+            return json.load(f), {}
+    headlines, url_map = gather_news(feed)
     cal = recent_calendar(feed, now_utc)
     cal_txt = "\n".join(
         f"- {c['title']} at {c['datetime']}: actual={c.get('actual')}, "
         f"forecast={c.get('forecast')}, previous={c.get('previous')}" for c in cal) or "(none)"
     prompt = NARRATIVE_PROMPT.format(
         today_hkt=now_utc.astimezone(HK).strftime("%Y-%m-%d %H:%M"),
-        session=session.isoformat(), now_utc=now_utc.strftime("%Y-%m-%d %H:%M"),
-        digest=feed_digest(feed), calendar=cal_txt)
-    text, chunks = gemini(prompt)
-    try:
-        nar = parse_json(text)
-    except Exception:
-        text, more = gemini("Return the following as one valid JSON object only:\n" + text,
-                            search=False)
-        nar = parse_json(text)
-    # Style pass: rewrite once if banned words or dashes slipped through.
+        session=session.isoformat(),
+        digest=feed_digest(feed),
+        calendar=cal_txt,
+        headlines=headlines or "(no headlines retrieved)",
+    )
+    text = call_ai(SYSTEM_PROMPT, prompt)
+    nar = parse_json(text)
     blob = json.dumps(nar, ensure_ascii=False).lower()
     hits = [w for w in BANNED if w in blob]
     if hits or "\u2014" in blob:
         log(f"Style fix needed: {hits}")
         try:
-            t2, _ = gemini(
+            t2 = call_ai(
+                "Return only valid JSON.",
                 "Rewrite the string values in this JSON so they contain no em dashes and "
-                f"none of these words: {', '.join(BANNED)}. Keep all facts, numbers, URLs "
-                "and keys unchanged. Return only the JSON.\n" +
-                json.dumps(nar, ensure_ascii=False), search=False)
+                f"none of these words: {', '.join(BANNED)}. Keep all facts, numbers, refs "
+                "and keys unchanged.\n" + json.dumps(nar, ensure_ascii=False),
+            )
             nar = parse_json(t2)
         except Exception as e:
             log(f"Style rewrite failed: {e}")
-    return nar, chunks
+    return nar, url_map
 
 
 def clean(s) -> str:
@@ -505,15 +582,16 @@ def num(v, nd: int = 2, sep: bool = False) -> str:
 
 
 def render(feed: dict, nar: dict, session: date, now_utc: datetime,
-           web_fallback: bool, link_for) -> str:
+           stale_warning: bool, link_for) -> str:
     tone = nar["market_tone"]
     focus = nar["session_focus"]
     parts: list[str] = []
     parts.append(f'<h1 style="font-size:21px;font-weight:700;margin:0 0 4px 0;color:#111827;">'
                  f'Daily market summary, {session.isoformat()}</h1>')
-    if web_fallback:
-        parts.append(p("Data feed unavailable today; figures below are from web pages "
-                       "and are unverified.", f"color:{RED};font-weight:600;"))
+    if stale_warning:
+        parts.append(p("Data feed was not refreshed within the last 4 hours; figures below "
+                       "are from the most recent available feed.",
+                       f"color:{RED};font-weight:600;"))
     parts.append(p(f"Market tone: <b>{esc(tone)}</b>. Session focus: <b>{esc(focus)}</b>",
                    "color:#374151;"))
 
@@ -732,7 +810,6 @@ def send_email(subject: str, html_body: str, text_body: str, fname: str) -> tupl
             if attempt == 2:
                 raise
             time.sleep(30)
-            # Only retry if the first attempt did not actually go out.
             try:
                 if find_sent(subject):
                     log("Message found in Sent after error; not retrying.")
@@ -783,25 +860,19 @@ def main() -> int:
             log(f"Warning: could not check Sent folder: {e!r}")
 
     feed, reason = load_feed(session)
-    web_fallback = feed is None
-    if web_fallback:
-        log(f"Feed not fresh after {FEED_TRIES} tries ({reason}); using web fallback")
-        tickers = ["NVDA", "GOOG", "AAPL", "MSFT", "SPCX", "AMZN", "META", "TSLA", "AVGO", "MU"]
-        try:
-            stale_feed = fetch_feed()
-            tickers = [r["ticker"] for r in stale_feed.get("top10", [])] or tickers
-        except Exception:
-            pass
-        feed = web_fallback_feed(session, tickers)
+    stale_warning = False
+    if feed is None:
+        log(f"Feed not fresh after {FEED_TRIES} tries ({reason}); using latest available feed")
+        feed = fetch_feed()
+        stale_warning = True
     print_feed(feed)
 
-    nar, chunks = build_narrative(feed, session, now_utc)
+    nar, url_map = build_narrative(feed, session, now_utc)
     if nar.get("market_tone") not in TONES:
         nar["market_tone"] = "Mixed"
     if nar.get("session_focus") not in FOCUSES:
         nar["session_focus"] = "Macro"
 
-    # Macro actual/forecast from the feed calendar when the event is there.
     cal = recent_calendar(feed, now_utc)
     for m in nar.get("macro_data", []):
         for c in cal:
@@ -814,17 +885,17 @@ def main() -> int:
                 break
 
     def link_for(item: dict) -> str:
-        name = item.get("source_name") or "Source"
+        ref = str(item.get("ref") or "").strip().strip("[]")
+        if ref in url_map:
+            src, url = url_map[ref]
+            return a(url, item.get("source_name") or src)
         url = item.get("url") or ""
-        if link_ok(url):
+        name = item.get("source_name") or "Source"
+        if url.startswith(("http://", "https://")):
             return a(url, name)
-        dom = urllib.parse.urlparse(url).netloc.replace("www.", "") if url else ""
-        for c in chunks:
-            if dom and dom in (c.get("title") or "") and c.get("uri"):
-                return a(c["uri"], name)
-        return esc(name) + " (link unavailable)"
+        return esc(name)
 
-    html_doc = render(feed, nar, session, now_utc, web_fallback, link_for)
+    html_doc = render(feed, nar, session, now_utc, stale_warning, link_for)
     os.makedirs(OUT_DIR, exist_ok=True)
     fname = f"daily_market_summary_{session.isoformat()}.html"
     path = os.path.join(OUT_DIR, fname)
@@ -839,9 +910,8 @@ def main() -> int:
             + ("N/A" if ten.get("change_bp") is None else
                f"{ten['yield']:.2f}% ({ten['change_bp']:+.1f} bp)"))
     summary(f"Top story: {clean(nar.get('top_story', 'N/A'))}")
-    summary("Data: web fallback (feed not fresh: " + reason + ")" if web_fallback else
-            f"Data: feed used, session_date {feed['session_date']}, "
-            f"generated_at_utc {feed['generated_at_utc']}")
+    summary(f"Data: feed used ({reason}), session_date {feed.get('session_date')}, "
+            f"generated_at_utc {feed.get('generated_at_utc')}")
 
     subject = f"{subject_base} ({nar['market_tone']})"
     if DRY_RUN:
