@@ -44,7 +44,7 @@ FEED_REPO = os.environ.get("FEED_REPO", "msmwong/market-data-feed")
 GMAIL_USER = os.environ.get("GMAIL_USER", "msmwongai@gmail.com")
 MAIL_TO = [a.strip() for a in os.environ.get(
     "MAIL_TO",
-    "msmwong2026@gmail.com,msmwongai@gmail.com,msmwong2017@gmail.com,msmwonggem@gmail.com",
+    "msmwongai@gmail.com",
 ).split(",") if a.strip()]
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
 OUT_DIR = os.environ.get("OUT_DIR", "reports")
