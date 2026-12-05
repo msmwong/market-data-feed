@@ -7,9 +7,9 @@ Standard library only.
 Environment:
   GEMINI_API_KEY      required unless NARRATIVE_FILE is set
   GEMINI_MODEL        default gemini-flash-latest
-  GMAIL_USER          default msmwongai@gmail.com
+  GMAIL_USER          required unless DRY_RUN=1 (sender Gmail address)
   GMAIL_APP_PASSWORD  required unless DRY_RUN=1
-  MAIL_TO             comma-separated, default the four owner addresses
+  MAIL_TO             required unless DRY_RUN=1 (comma-separated recipients)
   FEED_REPO           default msmwong/market-data-feed
   GITHUB_TOKEN        optional, used for the GitHub contents API
   DRY_RUN=1           build the report but do not send email
@@ -41,11 +41,8 @@ NY = ZoneInfo("America/New_York")
 HK = ZoneInfo("Asia/Hong_Kong")
 
 FEED_REPO = os.environ.get("FEED_REPO", "msmwong/market-data-feed")
-GMAIL_USER = os.environ.get("GMAIL_USER", "msmwongai@gmail.com")
-MAIL_TO = [a.strip() for a in os.environ.get(
-    "MAIL_TO",
-    "msmwongai@gmail.com",
-).split(",") if a.strip()]
+GMAIL_USER = os.environ.get("GMAIL_USER", "").strip()
+MAIL_TO = [a.strip() for a in os.environ.get("MAIL_TO", "").split(",") if a.strip()]
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
 OUT_DIR = os.environ.get("OUT_DIR", "reports")
 DRY_RUN = os.environ.get("DRY_RUN", "") not in ("", "0", "false")
@@ -682,6 +679,8 @@ def plain_text(feed: dict, nar: dict, session: date) -> str:
 # --------------------------------------------------------------------------
 
 def find_sent(subject: str) -> bool:
+    if not GMAIL_USER:
+        raise RuntimeError("GMAIL_USER secret is not set")
     pw = os.environ["GMAIL_APP_PASSWORD"]
     M = imaplib.IMAP4_SSL("imap.gmail.com")
     try:
@@ -708,6 +707,8 @@ def find_sent(subject: str) -> bool:
 
 
 def send_email(subject: str, html_body: str, text_body: str, fname: str) -> tuple[int, str]:
+    if not GMAIL_USER or not MAIL_TO:
+        raise RuntimeError("GMAIL_USER and MAIL_TO secrets must be set")
     msg = EmailMessage()
     msg["From"] = GMAIL_USER
     msg["To"] = ", ".join(MAIL_TO)
