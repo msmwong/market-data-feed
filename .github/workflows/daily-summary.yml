@@ -3,8 +3,7 @@ name: Daily market summary
 # Runs right after "Fetch market data" finishes (that job fires at 21:23,
 # 21:37 and 21:47 UTC Mon-Fri = 05:23-05:47 HKT Tue-Sat). The 22:15 UTC
 # schedule (06:15 HKT) is a backup in case workflow_run does not fire.
-# The script checks Gmail's Sent folder first, so only one email goes out
-# per session however many times this workflow runs.
+# Uses GitHub Models via the built-in GITHUB_TOKEN (no AI API key needed).
 on:
   workflow_run:
     workflows: ["Fetch market data"]
@@ -17,6 +16,10 @@ on:
         description: "Build the report but do not send the email"
         type: boolean
         default: true
+      skip_freshness:
+        description: "Use latest.json immediately (skip the 15-min freshness wait)"
+        type: boolean
+        default: true
       force:
         description: "Send even if today's summary is already in Sent"
         type: boolean
@@ -24,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  models: read
 
 concurrency:
   group: daily-market-summary
@@ -43,13 +47,13 @@ jobs:
 
       - name: Build and email the summary
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+          SKIP_FRESHNESS: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_freshness && '1' || '' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
           OUT_DIR: reports
         run: python summary/daily_summary.py
