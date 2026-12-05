@@ -1,0 +1,62 @@
+name: Daily market summary
+
+# Runs right after "Fetch market data" finishes (that job fires at 21:23,
+# 21:37 and 21:47 UTC Mon-Fri = 05:23-05:47 HKT Tue-Sat). The 22:15 UTC
+# schedule (06:15 HKT) is a backup in case workflow_run does not fire.
+# The script checks Gmail's Sent folder first, so only one email goes out
+# per session however many times this workflow runs.
+on:
+  workflow_run:
+    workflows: ["Fetch market data"]
+    types: [completed]
+  schedule:
+    - cron: "15 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build the report but do not send the email"
+        type: boolean
+        default: true
+      force:
+        description: "Send even if today's summary is already in Sent"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-market-summary
+  cancel-in-progress: false
+
+jobs:
+  summary:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and email the summary
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
+          OUT_DIR: reports
+        run: python summary/daily_summary.py
+
+      - name: Keep the HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-market-summary-${{ github.run_id }}
+          path: reports/*.html
+          if-no-files-found: ignore
+          retention-days: 30
