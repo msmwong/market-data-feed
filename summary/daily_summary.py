@@ -1,22 +1,21 @@
-"""Daily market summary: build from data/latest.json + public RSS news +
-GitHub Models (uses built-in GITHUB_TOKEN, no external AI API key required),
-render inline-styled HTML, email via Gmail SMTP.
+"""Daily market summary: pure Python (zero AI, zero AI API keys).
+Builds from data/latest.json + public RSS headlines, renders inline-styled
+HTML, and emails via Gmail SMTP.
 
 Runs in GitHub Actions (see .github/workflows/daily-summary.yml).
 Standard library only.
 
 Environment:
-  GITHUB_TOKEN        provided automatically by GitHub Actions (models: read)
-  AI_MODEL            default openai/gpt-4o-mini (GitHub Models catalog)
   GMAIL_USER          required unless DRY_RUN=1 (sender Gmail address)
   GMAIL_APP_PASSWORD  required unless DRY_RUN=1
   MAIL_TO             required unless DRY_RUN=1 (comma-separated recipients)
   FEED_REPO           default msmwong/market-data-feed
+  GITHUB_TOKEN        optional, used for the GitHub contents API
   DRY_RUN=1           build the report but do not send email
   FORCE=1             send even if today's summary is already in Sent
   SKIP_FRESHNESS=1    use data/latest.json as-is without waiting 15 minutes
+  SKIP_RSS=1          skip RSS fetching (offline testing)
   FEED_FILE           read the feed from a local file (testing)
-  NARRATIVE_FILE      read the narrative JSON from a local file (testing)
   OUT_DIR             default reports
 """
 
@@ -45,12 +44,11 @@ HK = ZoneInfo("Asia/Hong_Kong")
 FEED_REPO = os.environ.get("FEED_REPO", "msmwong/market-data-feed")
 GMAIL_USER = os.environ.get("GMAIL_USER", "").strip()
 MAIL_TO = [a.strip() for a in os.environ.get("MAIL_TO", "").split(",") if a.strip()]
-AI_MODEL = os.environ.get("AI_MODEL") or "openai/gpt-4o-mini"
-AI_ENDPOINT = "https://models.github.ai/inference/chat/completions"
 OUT_DIR = os.environ.get("OUT_DIR", "reports")
 DRY_RUN = os.environ.get("DRY_RUN", "") not in ("", "0", "false")
 FORCE = os.environ.get("FORCE", "") not in ("", "0", "false")
 SKIP_FRESHNESS = os.environ.get("SKIP_FRESHNESS", "") not in ("", "0", "false")
+SKIP_RSS = os.environ.get("SKIP_RSS", "") not in ("", "0", "false")
 
 FEED_TRIES = 4
 FEED_WAIT_S = 300
@@ -62,11 +60,6 @@ GREY = "#6b7280"
 BORDER = "#e5e7eb"
 FONT = ("-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',"
         "Arial,sans-serif")
-
-BANNED = ["delve", "pivotal", "underscore", "landscape", "notably",
-          "it's worth noting", "it is worth noting"]
-TONES = ["Risk-on", "Risk-off", "Mixed"]
-FOCUSES = ["Macro", "Earnings", "Rates", "Sector leadership"]
 
 SUMMARY_LINES: list[str] = []
 
@@ -147,7 +140,7 @@ def last_completed_weekday(now_ny: datetime) -> date:
 
 
 # --------------------------------------------------------------------------
-# HTTP helpers
+# HTTP & RSS helpers
 # --------------------------------------------------------------------------
 
 def http_get(url: str, headers: dict | None = None, timeout: int = 20) -> bytes:
@@ -159,13 +152,83 @@ def http_get(url: str, headers: dict | None = None, timeout: int = 20) -> bytes:
         return r.read()
 
 
-def http_post_json(url: str, payload: dict, headers: dict | None = None,
-                   timeout: int = 120) -> dict:
-    req = urllib.request.Request(
-        url, data=json.dumps(payload).encode(), method="POST",
-        headers={"Content-Type": "application/json", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+def clean(s) -> str:
+    s = "" if s is None else str(s)
+    s = s.replace("\u2014", ", ").replace(" \u2013 ", ", ").replace("\u2013", "-")
+    s = re.sub(r"\s+,", ",", s)
+    return re.sub(r"[ \t]{2,}", " ", s).strip()
+
+
+def strip_source_suffix(title: str, source: str) -> str:
+    t = clean(title)
+    if source and t.endswith(f" - {source}"):
+        t = t[: -(len(source) + 3)].strip()
+    return t
+
+
+def parse_rss(url: str, max_items: int = 8, max_age_hours: int | None = 36) -> list[dict]:
+    if SKIP_RSS:
+        return []
+    try:
+        raw = http_get(url, timeout=15)
+        root = ET.fromstring(raw)
+    except Exception as e:
+        log(f"RSS fetch failed ({url[:70]}): {e}")
+        return []
+    now = datetime.now(timezone.utc)
+    items = []
+    seen: set[str] = set()
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        pub = (item.findtext("pubDate") or "").strip()
+        src_el = item.find("source")
+        source = (src_el.text or "").strip() if src_el is not None else ""
+        if not title or not link:
+            continue
+        if max_age_hours is not None and pub:
+            try:
+                dt = parsedate_to_datetime(pub)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                if now - dt > timedelta(hours=max_age_hours):
+                    continue
+            except Exception:
+                pass
+        if not source:
+            source = urllib.parse.urlparse(link).netloc.replace("www.", "")
+        title = strip_source_suffix(title, source)
+        key = re.sub(r"\W+", "", title.lower())[:55]
+        if key in seen:
+            continue
+        seen.add(key)
+        items.append({"title": title, "url": link, "source": source, "pub": pub})
+        if len(items) >= max_items:
+            break
+    return items
+
+
+def gnews(query: str, max_items: int = 6, max_age_hours: int | None = 36) -> list[dict]:
+    q = urllib.parse.quote(query)
+    return parse_rss(
+        f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en",
+        max_items=max_items, max_age_hours=max_age_hours,
+    )
+
+
+def yfin_ticker_news(ticker: str) -> dict | None:
+    items = parse_rss(
+        f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={urllib.parse.quote(ticker)}&region=US&lang=en-US",
+        max_items=2, max_age_hours=36,
+    )
+    return items[0] if items else None
+
+
+def truncate_words(text: str, max_words: int = 15) -> str:
+    words = clean(text).split()
+    if len(words) <= max_words:
+        return " ".join(words)
+    return " ".join(words[:max_words]).rstrip(",;:") + "..."
 
 
 # --------------------------------------------------------------------------
@@ -241,282 +304,174 @@ def print_feed(feed: dict) -> None:
 
 
 # --------------------------------------------------------------------------
-# Step 2: public RSS news fetcher (no API key required)
+# Step 2: deterministic analysis + RSS headlines (zero AI)
 # --------------------------------------------------------------------------
-
-def parse_rss(url: str, max_items: int = 8, max_age_hours: int | None = 36) -> list[dict]:
-    try:
-        raw = http_get(url, timeout=15)
-        root = ET.fromstring(raw)
-    except Exception as e:
-        log(f"RSS fetch failed ({url[:70]}): {e}")
-        return []
-    now = datetime.now(timezone.utc)
-    items = []
-    for item in root.findall(".//item"):
-        title = (item.findtext("title") or "").strip()
-        link = (item.findtext("link") or "").strip()
-        pub = (item.findtext("pubDate") or "").strip()
-        src_el = item.find("source")
-        source = (src_el.text or "").strip() if src_el is not None else ""
-        if not title or not link:
-            continue
-        if max_age_hours is not None and pub:
-            try:
-                dt = parsedate_to_datetime(pub)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                if now - dt > timedelta(hours=max_age_hours):
-                    continue
-            except Exception:
-                pass
-        if not source:
-            source = urllib.parse.urlparse(link).netloc.replace("www.", "")
-        items.append({"title": title, "url": link, "source": source, "pub": pub})
-        if len(items) >= max_items:
-            break
-    return items
-
-
-def gnews(query: str, max_items: int = 6, max_age_hours: int | None = 36) -> list[dict]:
-    q = urllib.parse.quote(query)
-    return parse_rss(
-        f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en",
-        max_items=max_items, max_age_hours=max_age_hours,
-    )
-
-
-def yfin_rss(tickers: list[str], max_items: int = 12) -> list[dict]:
-    if not tickers:
-        return []
-    s = urllib.parse.quote(",".join(tickers))
-    return parse_rss(
-        f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={s}&region=US&lang=en-US",
-        max_items=max_items, max_age_hours=36,
-    )
-
-
-def gather_news(feed: dict) -> tuple[str, dict[str, tuple[str, str]]]:
-    """Fetch recent public headlines and return (compact prompt text, url map)."""
-    top10 = [r["ticker"] for r in feed.get("top10", []) if r.get("ticker")]
-    movers = [m["ticker"] for m in feed.get("movers", []) if m.get("ticker")]
-
-    buckets: list[tuple[str, list[dict]]] = [
-        ("US market wrap & sectors",
-         gnews("US stock market S&P 500 Nasdaq close sectors when:1d", 8) +
-         parse_rss("https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069", 5)),
-        ("US macro releases (last 24h)",
-         gnews("US economic data payrolls OR CPI OR PPI OR PMI OR retail sales OR GDP OR jobless claims when:1d", 6, 30)),
-        ("Federal Reserve commentary (last 24h)",
-         gnews("Federal Reserve Powell OR Fed governor OR Fed president rates when:1d", 5, 30) +
-         parse_rss("https://www.federalreserve.gov/feeds/press_all.xml", 4, 30)),
-        ("Upcoming US week-ahead events",
-         gnews("US economic calendar week ahead CPI OR Fed OR earnings when:3d", 5, 96)),
-        ("Top 10 large-cap news", yfin_rss(top10, 14)),
-        ("US market movers news", yfin_rss(movers[:10], 14)),
-    ]
-
-    # For movers with no Yahoo headline, do one combined Google News query for top 5.
-    if movers:
-        mq = " OR ".join(f"{t} stock" for t in movers[:5])
-        buckets.append(("Top movers extra headlines", gnews(f"({mq}) when:1d", 8)))
-
-    seen: set[str] = set()
-    lines: list[str] = []
-    # Map short ID -> (source_name, url) so the model cites exact verified URLs.
-    url_map: dict[str, tuple[str, str]] = {}
-    idx = 0
-    for label, items in buckets:
-        section_lines = []
-        for it in items:
-            key = re.sub(r"\W+", "", it["title"].lower())[:60]
-            if key in seen:
-                continue
-            seen.add(key)
-            idx += 1
-            ref = f"R{idx}"
-            url_map[ref] = (it["source"], it["url"])
-            section_lines.append(f"[{ref}] ({it['source']}) {it['title']}")
-        if section_lines:
-            lines.append(f"## {label}")
-            lines.extend(section_lines)
-    text = "\n".join(lines)
-    # Keep well inside GitHub Models free-tier 8K input token limit.
-    if len(text) > 12000:
-        text = text[:12000] + "\n...(truncated)"
-    log(f"Gathered {idx} unique headlines ({len(text)} chars)")
-    return text, url_map
-
-
-# --------------------------------------------------------------------------
-# GitHub Models (uses GITHUB_TOKEN, no external API key)
-# --------------------------------------------------------------------------
-
-def call_ai(system_prompt: str, user_prompt: str) -> str:
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not token:
-        raise RuntimeError("GITHUB_TOKEN is not set (needed for GitHub Models)")
-    payload = {
-        "model": AI_MODEL,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        "temperature": 0.3,
-        "response_format": {"type": "json_object"},
-    }
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-    }
-    err = None
-    for attempt in range(3):
-        try:
-            resp = http_post_json(AI_ENDPOINT, payload, headers=headers)
-            return resp["choices"][0]["message"]["content"]
-        except urllib.error.HTTPError as e:
-            err = f"HTTP {e.code}: {e.read()[:500]!r}"
-        except Exception as e:
-            err = repr(e)
-        log(f"GitHub Models attempt {attempt + 1} failed: {err}")
-        time.sleep(15 * (attempt + 1))
-    raise RuntimeError(f"GitHub Models failed: {err}")
-
-
-def parse_json(text: str) -> dict:
-    s, e = text.find("{"), text.rfind("}")
-    if s < 0 or e < 0:
-        raise ValueError("no JSON object in model output")
-    return json.loads(text[s:e + 1])
-
 
 def fmt_pct(v) -> str:
     return "N/A" if v is None else f"{v:+.2f}%"
 
 
-def feed_digest(feed: dict) -> str:
-    lines = [f"Session date: {feed.get('session_date')}"]
-    lines.append("Indices:")
-    for r in feed.get("indices", []):
-        lines.append(f"- {r['name']} ({r['ticker']}): {fmt_pct(r.get('change_pct'))}")
-    lines.append("Large caps:")
-    for r in feed.get("top10", []):
-        lines.append(f"- {r['ticker']} ({r['name']}): {fmt_pct(r.get('change_pct'))}")
-    lines.append("Treasury yields:")
-    for k, y in (feed.get("yields") or {}).items():
-        cb = y.get("change_bp")
-        lines.append(f"- {k}: {y.get('yield')}% ({'N/A' if cb is None else f'{cb:+.1f}'} bp)")
-    lines.append("Day gainers (movers):")
-    for m in feed.get("movers", []):
-        lines.append(f"- {m['ticker']} ({m['name']}): {fmt_pct(m.get('change_pct'))}")
-    return "\n".join(lines)
+def bad(v) -> bool:
+    return v is None
 
 
-def recent_calendar(feed: dict, now_utc: datetime, hours: int = 24) -> list[dict]:
-    out = []
+def num(v, nd: int = 2, sep: bool = False) -> str:
+    return f"{v:,.{nd}f}" if sep else f"{v:.{nd}f}"
+
+
+def calendar_splits(feed: dict, now_utc: datetime) -> tuple[list[dict], list[dict]]:
+    recent, upcoming = [], []
     for c in feed.get("calendar", []):
         try:
             dt = datetime.fromisoformat(c["datetime"])
         except Exception:
             continue
-        if timedelta(0) <= now_utc - dt <= timedelta(hours=hours):
-            out.append(c)
-    return out
+        delta = now_utc - dt
+        if timedelta(0) <= delta <= timedelta(hours=24):
+            recent.append((dt, c))
+        elif delta < timedelta(0):
+            upcoming.append((dt, c))
+    recent.sort(key=lambda x: x[0])
+    upcoming.sort(key=lambda x: x[0])
+    return [c for _, c in recent], [c for _, c in upcoming]
 
 
-SYSTEM_PROMPT = (
-    "You are a senior US equity and macro strategist writing for an institutional "
-    "investor in Hong Kong. Return ONLY valid JSON matching the requested schema. "
-    "Extract facts strictly from the provided market data, calendar, and headlines; "
-    "never invent numbers, dates, or catalysts. Plain, natural English, terse and "
-    "specific. No em dashes, no emoji, no AI filler words (delve, pivotal, "
-    "underscores, landscape, notably, it's worth noting), no tidy groups of three, "
-    "no wrap-up sentences."
-)
+def determine_tone_and_focus(feed: dict, recent_cal: list[dict]) -> tuple[str, str]:
+    idx = {r.get("ticker"): r for r in feed.get("indices", [])}
+    spx = (idx.get("^GSPC") or {}).get("change_pct")
+    ixic = (idx.get("^IXIC") or {}).get("change_pct")
+    dji = (idx.get("^DJI") or {}).get("change_pct")
+    if spx is not None and ixic is not None:
+        if spx >= 0.30 and ixic >= 0.30:
+            tone = "Risk-on"
+        elif spx <= -0.30 and ixic <= -0.30:
+            tone = "Risk-off"
+        else:
+            tone = "Mixed"
+    else:
+        tone = "Mixed"
 
-NARRATIVE_PROMPT = """Today is {today_hkt} (Hong Kong). The US cash session covered is {session} (New York).
-
-MARKET DATA (authoritative; copy figures exactly, never invent prices):
-{digest}
-
-US calendar entries released in the last 24 hours (from the data feed):
-{calendar}
-
-RECENT PUBLIC HEADLINES (each tagged [R#]; cite the matching ref ID in macro_data and fed_comments):
-{headlines}
-
-Rules:
-- Only state catalysts or facts supported by the headlines or calendar above.
-- Paraphrase in your own words; never copy headline text verbatim.
-- Mover notes: 15 words or fewer, or exactly "No clear catalyst" if no headline explains the move.
-- Large-cap, index, and yield notes: short; empty string "" if there was no specific news.
-- macro_data: only releases from the last 24 hours, max 5. Set "ref" to the matching [R#] tag (e.g. "R3") or "" if none.
-- fed_comments: only Fed officials' comments in the last 24 hours, max 5, each with "ref" set to the matching [R#] tag. If none in headlines, return [].
-- events_to_watch: max 5 upcoming events with dates (YYYY-MM-DD).
-- executive_summary: exactly 5 bullets, each under 30 words.
-- sector_leadership: exactly 3 bullets.
-- market_tone must be one of: Risk-on, Risk-off, Mixed.
-- session_focus must be one of: Macro, Earnings, Rates, Sector leadership.
-
-Return ONLY one JSON object in this exact shape:
-{{
- "market_tone": "...",
- "session_focus": "...",
- "top_story": "one short line",
- "executive_summary": ["...", "...", "...", "...", "..."],
- "index_notes": {{"<index ticker>": "..."}},
- "yield_notes": {{"2y": "...", "5y": "...", "10y": "...", "30y": "..."}},
- "top10_notes": {{"<ticker>": "..."}},
- "mover_notes": {{"<ticker>": "..."}},
- "sector_leadership": ["...", "...", "..."],
- "macro_data": [{{"name": "...", "actual": "...", "forecast": "...", "source_name": "...", "ref": "R1"}}],
- "fed_comments": [{{"text": "...", "source_name": "...", "ref": "R2"}}],
- "events_to_watch": [{{"date": "YYYY-MM-DD", "text": "..."}}]
-}}
-"""
+    y = feed.get("yields") or {}
+    bp2 = abs(((y.get("2y") or {}).get("change_bp")) or 0.0)
+    bp10 = abs(((y.get("10y") or {}).get("change_bp")) or 0.0)
+    has_high_macro = any(str(c.get("impact", "")).lower() == "high" for c in recent_cal)
+    if max(bp2, bp10) >= 8.0:
+        focus = "Rates"
+    elif has_high_macro:
+        focus = "Macro"
+    elif ixic is not None and dji is not None and abs(ixic - dji) >= 1.0:
+        focus = "Sector leadership"
+    else:
+        focus = "Macro"
+    return tone, focus
 
 
-def build_narrative(feed: dict, session: date,
-                    now_utc: datetime) -> tuple[dict, dict[str, tuple[str, str]]]:
-    if os.environ.get("NARRATIVE_FILE"):
-        with open(os.environ["NARRATIVE_FILE"], encoding="utf-8") as f:
-            return json.load(f), {}
-    headlines, url_map = gather_news(feed)
-    cal = recent_calendar(feed, now_utc)
-    cal_txt = "\n".join(
-        f"- {c['title']} at {c['datetime']}: actual={c.get('actual')}, "
-        f"forecast={c.get('forecast')}, previous={c.get('previous')}" for c in cal) or "(none)"
-    prompt = NARRATIVE_PROMPT.format(
-        today_hkt=now_utc.astimezone(HK).strftime("%Y-%m-%d %H:%M"),
-        session=session.isoformat(),
-        digest=feed_digest(feed),
-        calendar=cal_txt,
-        headlines=headlines or "(no headlines retrieved)",
+def gather_context(feed: dict, now_utc: datetime) -> dict:
+    recent_cal, upcoming_cal = calendar_splits(feed, now_utc)
+    tone, focus = determine_tone_and_focus(feed, recent_cal)
+
+    market_news = (
+        gnews("US stock market S&P 500 Nasdaq close when:1d", 5, 36) +
+        parse_rss("https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069", 4, 36)
     )
-    text = call_ai(SYSTEM_PROMPT, prompt)
-    nar = parse_json(text)
-    blob = json.dumps(nar, ensure_ascii=False).lower()
-    hits = [w for w in BANNED if w in blob]
-    if hits or "\u2014" in blob:
-        log(f"Style fix needed: {hits}")
-        try:
-            t2 = call_ai(
-                "Return only valid JSON.",
-                "Rewrite the string values in this JSON so they contain no em dashes and "
-                f"none of these words: {', '.join(BANNED)}. Keep all facts, numbers, refs "
-                "and keys unchanged.\n" + json.dumps(nar, ensure_ascii=False),
-            )
-            nar = parse_json(t2)
-        except Exception as e:
-            log(f"Style rewrite failed: {e}")
-    return nar, url_map
+    sector_news = gnews("S&P 500 sectors tech energy financials healthcare stock market when:1d", 5, 36)
+    macro_news = gnews("US economic data payrolls OR CPI OR PPI OR PMI OR retail sales OR GDP OR jobless claims when:1d", 6, 30)
+    fed_news = (
+        parse_rss("https://www.federalreserve.gov/feeds/press_all.xml", 3, 24) +
+        gnews("Federal Reserve Powell OR Fed governor OR Fed president interest rates when:1d", 5, 24)
+    )
+    upcoming_news = gnews("US economic calendar week ahead CPI OR Fed OR earnings when:3d", 5, 96)
 
+    top10_news: dict[str, dict] = {}
+    for r in feed.get("top10", []):
+        t = r.get("ticker")
+        if t:
+            item = yfin_ticker_news(t)
+            if item:
+                top10_news[t] = item
 
-def clean(s) -> str:
-    s = "" if s is None else str(s)
-    s = s.replace("\u2014", ", ").replace(" \u2013 ", ", ").replace("\u2013", "-")
-    s = re.sub(r"\s+,", ",", s)
-    return re.sub(r"[ \t]{2,}", " ", s).strip()
+    mover_news: dict[str, dict] = {}
+    for m in feed.get("movers", [])[:10]:
+        t = m.get("ticker")
+        if t:
+            item = yfin_ticker_news(t)
+            if not item:
+                gn = gnews(f"{t} stock when:1d", 1, 36)
+                item = gn[0] if gn else None
+            if item:
+                mover_news[t] = item
+
+    # Build 5 concise executive summary bullets from authoritative numbers + top headline.
+    idx = {r.get("ticker"): r for r in feed.get("indices", [])}
+    spx = idx.get("^GSPC") or {}
+    dji = idx.get("^DJI") or {}
+    ixic = idx.get("^IXIC") or {}
+    rut = idx.get("^RUT") or {}
+    b1 = (f"US equities closed {tone.lower()}: S&P 500 {fmt_pct(spx.get('change_pct'))}, "
+          f"Dow {fmt_pct(dji.get('change_pct'))}, Nasdaq {fmt_pct(ixic.get('change_pct'))}, "
+          f"Russell 2000 {fmt_pct(rut.get('change_pct'))}.")
+
+    y = feed.get("yields") or {}
+    y2, y10 = y.get("2y") or {}, y.get("10y") or {}
+    if not bad(y2.get("yield")) and not bad(y10.get("yield")):
+        spread = (y10["yield"] - y2["yield"]) * 100
+        b2 = (f"Treasuries: 2y at {num(y2['yield'])}% ({y2.get('change_bp', 0):+.1f} bp), "
+              f"10y at {num(y10['yield'])}% ({y10.get('change_bp', 0):+.1f} bp); "
+              f"2s10s spread at {spread:+.0f} bp.")
+    else:
+        b2 = "Treasury yield data partially unavailable from feed."
+
+    top10_valid = [r for r in feed.get("top10", []) if not r.get("stale") and r.get("change_pct") is not None]
+    if top10_valid:
+        up = sum(1 for r in top10_valid if r["change_pct"] > 0)
+        down = sum(1 for r in top10_valid if r["change_pct"] < 0)
+        best = max(top10_valid, key=lambda r: r["change_pct"])
+        worst = min(top10_valid, key=lambda r: r["change_pct"])
+        b3 = (f"Top 10 large caps: {up} up, {down} down; led by {best['ticker']} "
+              f"({fmt_pct(best['change_pct'])}), lagged by {worst['ticker']} ({fmt_pct(worst['change_pct'])}).")
+    else:
+        b3 = "Top 10 large-cap breadth unavailable from feed."
+
+    movers = feed.get("movers", [])[:3]
+    if movers:
+        ms = ", ".join(f"{m['ticker']} ({fmt_pct(m.get('change_pct'))})" for m in movers)
+        b4 = f"Top US gainers (>=$5, >=$2bn mkt cap): {ms}."
+    else:
+        b4 = "No qualifying US day gainers reported in feed."
+
+    if market_news:
+        top_item = market_news[0]
+        b5_html = f"Top headline: {truncate_words(top_item['title'], 22)} ({a(top_item['url'], top_item['source'])})."
+        b5_text = f"Top headline: {truncate_words(top_item['title'], 22)} ({top_item['source']})."
+        top_story = f"{truncate_words(top_item['title'], 18)} ({top_item['source']})"
+    elif recent_cal:
+        names = ", ".join(c["title"] for c in recent_cal[:3])
+        b5_html = b5_text = f"Last-24h US macro releases on calendar: {names}."
+        top_story = b5_text
+    else:
+        b5_html = b5_text = f"Session focus centered on {focus.lower()}."
+        top_story = f"S&P 500 {fmt_pct(spx.get('change_pct'))}, Nasdaq {fmt_pct(ixic.get('change_pct'))}"
+
+    log(f"RSS gathered: market={len(market_news)}, sector={len(sector_news)}, "
+        f"macro={len(macro_news)}, fed={len(fed_news)}, "
+        f"top10={len(top10_news)}, movers={len(mover_news)}")
+
+    return {
+        "tone": tone,
+        "focus": focus,
+        "top_story": top_story,
+        "exec_html": [esc(b1), esc(b2), esc(b3), esc(b4), b5_html],
+        "exec_text": [b1, b2, b3, b4, b5_text],
+        "market_news": market_news,
+        "sector_news": sector_news,
+        "macro_news": macro_news,
+        "fed_news": fed_news,
+        "upcoming_news": upcoming_news,
+        "top10_news": top10_news,
+        "mover_news": mover_news,
+        "recent_cal": recent_cal,
+        "upcoming_cal": upcoming_cal,
+    }
 
 
 # --------------------------------------------------------------------------
@@ -573,18 +528,17 @@ def small(t: str, extra: str = "") -> str:
     return f'<p style="margin:4px 0 0 0;font-size:11px;color:{GREY};{extra}">{t}</p>'
 
 
-def bad(v) -> bool:
-    return v is None
+def match_macro_link(title: str, macro_news: list[dict]) -> dict | None:
+    words = [w for w in re.findall(r"[a-z]+", title.lower()) if len(w) > 3]
+    for item in macro_news:
+        low = item["title"].lower()
+        if any(w in low for w in words):
+            return item
+    return None
 
 
-def num(v, nd: int = 2, sep: bool = False) -> str:
-    return f"{v:,.{nd}f}" if sep else f"{v:.{nd}f}"
-
-
-def render(feed: dict, nar: dict, session: date, now_utc: datetime,
-           stale_warning: bool, link_for) -> str:
-    tone = nar["market_tone"]
-    focus = nar["session_focus"]
+def render(feed: dict, ctx: dict, session: date, now_utc: datetime,
+           stale_warning: bool) -> str:
     parts: list[str] = []
     parts.append(f'<h1 style="font-size:21px;font-weight:700;margin:0 0 4px 0;color:#111827;">'
                  f'Daily market summary, {session.isoformat()}</h1>')
@@ -592,27 +546,27 @@ def render(feed: dict, nar: dict, session: date, now_utc: datetime,
         parts.append(p("Data feed was not refreshed within the last 4 hours; figures below "
                        "are from the most recent available feed.",
                        f"color:{RED};font-weight:600;"))
-    parts.append(p(f"Market tone: <b>{esc(tone)}</b>. Session focus: <b>{esc(focus)}</b>",
+    parts.append(p(f"Market tone: <b>{esc(ctx['tone'])}</b>. Session focus: <b>{esc(ctx['focus'])}</b>",
                    "color:#374151;"))
 
     parts.append(h2("Executive summary"))
-    parts.append(ul([esc(b) for b in nar.get("executive_summary", [])[:5]]))
+    parts.append(ul(ctx["exec_html"]))
 
     # Equities
     parts.append(h2("Equity market performance"))
     stale_hit = False
     rows = []
-    notes = nar.get("index_notes", {})
     for r in feed.get("indices", []):
         st = r.get("stale") or bad(r.get("close")) or bad(r.get("change_pct"))
         stale_hit |= bool(st)
         close = "N/A*" if st else num(r["close"], 2, True)
         pct = "N/A*" if st else fmt_pct(r["change_pct"])
         col = "" if st else f"color:{color_for(r['change_pct'])};"
+        chg_pts = "" if st or bad(r.get("change")) else f"{r['change']:+,.2f} pts"
         rows.append([(esc(r.get("name")), "left", "white-space:nowrap;"),
                      (close, "right", "white-space:nowrap;"),
                      (pct, "right", col + "white-space:nowrap;"),
-                     (esc(notes.get(r.get("ticker"), "")), "left", "")])
+                     (esc(chg_pts), "left", f"color:{GREY};")])
     parts.append(table([("Index", "left"), ("Close", "right"), ("% chg", "right"),
                         ("Note", "left")], rows))
     if stale_hit:
@@ -621,17 +575,17 @@ def render(feed: dict, nar: dict, session: date, now_utc: datetime,
     # Yields
     parts.append(h2("Treasury yields"))
     rows, srcs, stale_hit = [], [], False
-    ynotes = nar.get("yield_notes", {})
     for k in ("2y", "5y", "10y", "30y"):
         y = (feed.get("yields") or {}).get(k) or {}
         st = bad(y.get("yield")) or bad(y.get("change_bp")) or y.get("stale")
         stale_hit |= bool(st)
         cb = y.get("change_bp")
         col = "" if st else f"color:{color_for(cb)};"
+        prev = "" if st or bad(y.get("prev_yield")) else f"Prev {num(y['prev_yield'], 2)}%"
         rows.append([(k, "left", ""),
                      ("N/A*" if st else num(y["yield"], 2), "right", ""),
                      ("N/A*" if st else f"{cb:+.1f}", "right", col),
-                     (esc(ynotes.get(k, "")), "left", "")])
+                     (esc(prev), "left", f"color:{GREY};")])
         src = y.get("source") or "N/A"
         if k == "2y" and "cnbc" in src.lower() and y.get("as_of"):
             src = f"{src}, as of {y['as_of']}"
@@ -645,16 +599,18 @@ def render(feed: dict, nar: dict, session: date, now_utc: datetime,
     # Top 10
     parts.append(h2("Top 10 large caps"))
     rows, stale_hit = [], False
-    tnotes = nar.get("top10_notes", {})
+    tnews = ctx["top10_news"]
     for r in feed.get("top10", []):
         st = r.get("stale") or bad(r.get("close")) or bad(r.get("change_pct"))
         stale_hit |= bool(st)
         col = "" if st else f"color:{color_for(r['change_pct'])};"
+        it = tnews.get(r.get("ticker"))
+        note = f"{a(it['url'], truncate_words(it['title'], 14))} ({esc(it['source'])})" if it else ""
         rows.append([(f"<b>{esc(r.get('ticker'))}</b>", "left", ""),
                      ("N/A*" if st else num(r["close"], 2, True), "right", ""),
                      ("N/A*" if st else fmt_pct(r["change_pct"]), "right",
                       col + "white-space:nowrap;"),
-                     (esc(tnotes.get(r.get("ticker"), "")), "left", "")])
+                     (note, "left", "")])
     parts.append(table([("Ticker", "left"), ("Close", "right"), ("% chg", "right"),
                         ("Note", "left")], rows))
     if stale_hit:
@@ -663,16 +619,19 @@ def render(feed: dict, nar: dict, session: date, now_utc: datetime,
     # Movers
     parts.append(h2("US market movers"))
     rows, stale_hit = [], False
-    mnotes = nar.get("mover_notes", {})
+    mnews = ctx["mover_news"]
     for m in feed.get("movers", []):
         st = bad(m.get("change_pct"))
         stale_hit |= st
+        it = mnews.get(m.get("ticker"))
+        note = (f"{a(it['url'], truncate_words(it['title'], 14))} ({esc(it['source'])})"
+                if it else "No clear catalyst")
         rows.append([(f"<b>{esc(m.get('ticker'))}</b> "
                       f'<span style="color:{GREY};font-size:11px;">{esc(m.get("name"))}</span>',
                       "left", ""),
                      ("N/A*" if st else fmt_pct(m["change_pct"]), "right",
                       ("" if st else f"color:{color_for(m['change_pct'])};") + "white-space:nowrap;"),
-                     (esc(mnotes.get(m.get("ticker")) or "No clear catalyst"), "left", "")])
+                     (note, "left", "")])
     if rows:
         parts.append(table([("Ticker", "left"), ("% chg", "right"), ("Notes", "left")], rows))
     else:
@@ -680,28 +639,49 @@ def render(feed: dict, nar: dict, session: date, now_utc: datetime,
     if stale_hit:
         parts.append(small("* stale feed"))
 
+    # Sector leadership (3 bullets from sector/market RSS)
     parts.append(h2("Sector leadership"))
-    parts.append(ul([esc(s) for s in nar.get("sector_leadership", [])[:3]]))
+    sec_items = (ctx["sector_news"] + ctx["market_news"])[:3]
+    if sec_items:
+        parts.append(ul([f"{esc(truncate_words(it['title'], 24))} ({a(it['url'], it['source'])})"
+                         for it in sec_items]))
+    else:
+        parts.append(p("No sector headlines retrieved."))
 
+    # Key macro data
     parts.append(h2("Key macro data"))
-    macro = nar.get("macro_data", [])[:5]
-    if macro:
-        parts.append(ul([f"{esc(m['name'])}: {esc(m.get('actual') or 'N/A')} vs "
-                         f"{esc(m.get('forecast') or 'N/A')} ({link_for(m)})" for m in macro]))
+    macro_bullets = []
+    for c in ctx["recent_cal"][:5]:
+        actual = c.get("actual") or "N/A"
+        forecast = c.get("forecast") or "N/A"
+        hit = match_macro_link(c["title"], ctx["macro_news"])
+        src_html = a(hit["url"], hit["source"]) if hit else "Forex Factory"
+        macro_bullets.append(f"{esc(c['title'])}: {esc(actual)} vs {esc(forecast)} ({src_html})")
+    if macro_bullets:
+        parts.append(ul(macro_bullets))
     else:
         parts.append(p("No macro data released in the last 24 hours."))
 
+    # Fed comments
     parts.append(h2("Fed comments"))
-    fed = nar.get("fed_comments", [])[:5]
+    fed = ctx["fed_news"][:5]
     if fed:
-        parts.append(ul([f"{esc(f['text'])} ({link_for(f)})" for f in fed]))
+        parts.append(ul([f"{esc(truncate_words(it['title'], 24))} ({a(it['url'], it['source'])})"
+                         for it in fed]))
     else:
         parts.append(p("No Fed commentary released in the last 24 hours."))
 
+    # Key data and events to watch
     parts.append(h2("Key data and events to watch"))
-    ev = nar.get("events_to_watch", [])[:5]
-    parts.append(ul([f"<b>{esc(e.get('date'))}</b>: {esc(e.get('text'))}" for e in ev])
-                 if ev else p("N/A"))
+    ev_bullets = []
+    for c in ctx["upcoming_cal"][:5]:
+        dt_str = str(c.get("datetime", ""))[:10]
+        fc = f" (est. {c['forecast']})" if c.get("forecast") else ""
+        ev_bullets.append(f"<b>{esc(dt_str)}</b>: {esc(c['title'])}{esc(fc)}")
+    if len(ev_bullets) < 5:
+        for it in ctx["upcoming_news"][: 5 - len(ev_bullets)]:
+            ev_bullets.append(f"{esc(truncate_words(it['title'], 22))} ({a(it['url'], it['source'])})")
+    parts.append(ul(ev_bullets) if ev_bullets else p("N/A"))
 
     notes = data_notes(feed)
     if notes:
@@ -734,9 +714,9 @@ def data_notes(feed: dict) -> list[str]:
     return out
 
 
-def plain_text(feed: dict, nar: dict, session: date) -> str:
+def plain_text(feed: dict, ctx: dict, session: date) -> str:
     lines = [f"Daily market summary, {session.isoformat()}",
-             f"Market tone: {nar['market_tone']}. Session focus: {nar['session_focus']}", ""]
+             f"Market tone: {ctx['tone']}. Session focus: {ctx['focus']}", ""]
     for r in feed.get("indices", []):
         st = r.get("stale") or bad(r.get("close")) or bad(r.get("change_pct"))
         lines.append(f"{r['name']}: " + ("N/A (stale feed)" if st else
@@ -747,7 +727,7 @@ def plain_text(feed: dict, nar: dict, session: date) -> str:
     else:
         lines.append(f"10y Treasury: {num(y['yield'], 2)}% ({y['change_bp']:+.1f} bp)")
     lines += ["", "Executive summary:"]
-    lines += [f"- {clean(b)}" for b in nar.get("executive_summary", [])[:5]]
+    lines += [f"- {clean(b)}" for b in ctx["exec_text"]]
     lines += ["", "Full report in the HTML version and attachment."]
     return "\n".join(lines)
 
@@ -848,7 +828,7 @@ def main() -> int:
         write_step_summary()
         return 0
     session = target
-    subject_base = f"Daily market summary - Gemini, {session.isoformat()}"
+    subject_base = f"Daily market summary - Auto, {session.isoformat()}"
 
     if not DRY_RUN and not FORCE:
         try:
@@ -867,35 +847,8 @@ def main() -> int:
         stale_warning = True
     print_feed(feed)
 
-    nar, url_map = build_narrative(feed, session, now_utc)
-    if nar.get("market_tone") not in TONES:
-        nar["market_tone"] = "Mixed"
-    if nar.get("session_focus") not in FOCUSES:
-        nar["session_focus"] = "Macro"
-
-    cal = recent_calendar(feed, now_utc)
-    for m in nar.get("macro_data", []):
-        for c in cal:
-            a_, b_ = c["title"].lower(), str(m.get("name", "")).lower()
-            if a_ == b_ or a_ in b_ or b_ in a_:
-                if c.get("actual") is not None:
-                    m["actual"] = c["actual"]
-                if c.get("forecast") is not None:
-                    m["forecast"] = c["forecast"]
-                break
-
-    def link_for(item: dict) -> str:
-        ref = str(item.get("ref") or "").strip().strip("[]")
-        if ref in url_map:
-            src, url = url_map[ref]
-            return a(url, item.get("source_name") or src)
-        url = item.get("url") or ""
-        name = item.get("source_name") or "Source"
-        if url.startswith(("http://", "https://")):
-            return a(url, name)
-        return esc(name)
-
-    html_doc = render(feed, nar, session, now_utc, stale_warning, link_for)
+    ctx = gather_context(feed, now_utc)
+    html_doc = render(feed, ctx, session, now_utc, stale_warning)
     os.makedirs(OUT_DIR, exist_ok=True)
     fname = f"daily_market_summary_{session.isoformat()}.html"
     path = os.path.join(OUT_DIR, fname)
@@ -905,21 +858,21 @@ def main() -> int:
 
     spx = next((r for r in feed.get("indices", []) if r.get("ticker") == "^GSPC"), {})
     ten = (feed.get("yields") or {}).get("10y") or {}
-    summary(f"Market tone: {nar['market_tone']}")
+    summary(f"Market tone: {ctx['tone']}")
     summary(f"S&P 500 {fmt_pct(spx.get('change_pct'))}; 10y "
             + ("N/A" if ten.get("change_bp") is None else
                f"{ten['yield']:.2f}% ({ten['change_bp']:+.1f} bp)"))
-    summary(f"Top story: {clean(nar.get('top_story', 'N/A'))}")
+    summary(f"Top story: {clean(ctx['top_story'])}")
     summary(f"Data: feed used ({reason}), session_date {feed.get('session_date')}, "
             f"generated_at_utc {feed.get('generated_at_utc')}")
 
-    subject = f"{subject_base} ({nar['market_tone']})"
+    subject = f"{subject_base} ({ctx['tone']})"
     if DRY_RUN:
         summary("Email: DRY_RUN, not sent")
         write_step_summary()
         return 0
     try:
-        n, mid = send_email(subject, html_doc, plain_text(feed, nar, session), fname)
+        n, mid = send_email(subject, html_doc, plain_text(feed, ctx, session), fname)
         summary(f"Email: sent via Gmail SMTP to {len(MAIL_TO)} recipients, "
                 f"send attempts {n}, Message-ID {mid}")
     except Exception as e:
