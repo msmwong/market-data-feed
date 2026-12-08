@@ -1,0 +1,345 @@
+{
+  "session_date": "2026-12-07",
+  "generated_at_utc": "2026-12-08T07:09:38+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7222.54,
+      "prev_close": 7297.0698,
+      "change": -74.5298,
+      "change_pct": -1.02,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 50420.6094,
+      "prev_close": 50760.7891,
+      "change": -340.1797,
+      "change_pct": -0.67,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 23826.0391,
+      "prev_close": 24186.7793,
+      "change": -360.7402,
+      "change_pct": -1.49,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2725.26,
+      "prev_close": 2772.9099,
+      "change": -47.6499,
+      "change_pct": -1.72,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 130.87,
+      "prev_close": 138.81,
+      "change": -7.94,
+      "change_pct": -5.72,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 283.98,
+      "prev_close": 281.75,
+      "change": 2.23,
+      "change_pct": 0.79,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 349.46,
+      "prev_close": 345.87,
+      "change": 3.59,
+      "change_pct": 1.04,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 458.57,
+      "prev_close": 450.0,
+      "change": 8.57,
+      "change_pct": 1.9,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 128.2,
+      "prev_close": 132.01,
+      "change": -3.81,
+      "change_pct": -2.89,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 255.26,
+      "prev_close": 254.52,
+      "change": 0.74,
+      "change_pct": 0.29,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 650.6,
+      "prev_close": 625.7,
+      "change": 24.9,
+      "change_pct": 3.98,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 368.12,
+      "prev_close": 410.65,
+      "change": -42.53,
+      "change_pct": -10.36,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 310.22,
+      "prev_close": 317.18,
+      "change": -6.96,
+      "change_pct": -2.19,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 678.12,
+      "prev_close": 727.08,
+      "change": -48.96,
+      "change_pct": -6.73,
+      "close_date": "2026-12-07",
+      "prev_date": "2026-12-04",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": 4.79,
+      "prev_yield": 4.79,
+      "change_bp": 0.0,
+      "close_date": "2026-12-07",
+      "source": "US Treasury par yield curve"
+    },
+    "5y": {
+      "yield": 4.84,
+      "prev_yield": 4.85,
+      "change_bp": -1.0,
+      "close_date": "2026-12-07",
+      "source": "US Treasury par yield curve"
+    },
+    "10y": {
+      "yield": 5.01,
+      "prev_yield": 5.01,
+      "change_bp": 0.0,
+      "close_date": "2026-12-07",
+      "source": "US Treasury par yield curve"
+    },
+    "30y": {
+      "yield": 5.37,
+      "prev_yield": 5.37,
+      "change_bp": 0.0,
+      "close_date": "2026-12-07",
+      "source": "US Treasury par yield curve"
+    }
+  },
+  "movers": [
+    {
+      "ticker": "AGXI",
+      "name": "Ace Green Holdings, Inc. Common Stock",
+      "close": 130.0,
+      "change_pct": 480.88,
+      "market_cap": 4236155136
+    },
+    {
+      "ticker": "MOD",
+      "name": "Modexus Solutions, Inc.",
+      "close": 189.06,
+      "change_pct": 32.59,
+      "market_cap": 10057409536
+    },
+    {
+      "ticker": "BLSH",
+      "name": "Bullish",
+      "close": 19.98,
+      "change_pct": 14.17,
+      "market_cap": 3029934080
+    },
+    {
+      "ticker": "MMSI",
+      "name": "Merit Medical Systems, Inc.",
+      "close": 91.09,
+      "change_pct": 10.04,
+      "market_cap": 5457660928
+    },
+    {
+      "ticker": "BHFAP",
+      "name": "Brighthouse Financial, Inc. - D",
+      "close": 12.99,
+      "change_pct": 9.62,
+      "market_cap": null
+    },
+    {
+      "ticker": "FRHC",
+      "name": "Freedom Holding Corp.",
+      "close": 143.02,
+      "change_pct": 9.17,
+      "market_cap": 9125361664
+    },
+    {
+      "ticker": "RBLX",
+      "name": "Roblox Corporation",
+      "close": 64.5,
+      "change_pct": 7.97,
+      "market_cap": 46163509248
+    },
+    {
+      "ticker": "COIN",
+      "name": "Coinbase Global, Inc.",
+      "close": 98.55,
+      "change_pct": 7.92,
+      "market_cap": 26092435456
+    },
+    {
+      "ticker": "MAT",
+      "name": "Mattel, Inc.",
+      "close": 14.78,
+      "change_pct": 7.41,
+      "market_cap": 4219689984
+    },
+    {
+      "ticker": "SM",
+      "name": "SM Energy Company",
+      "close": 31.74,
+      "change_pct": 7.23,
+      "market_cap": 7459512320
+    }
+  ],
+  "calendar": [
+    {
+      "title": "Federal Funds Rate",
+      "datetime": "2026-12-09T14:00:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "4.25%",
+      "previous": "4.00%"
+    },
+    {
+      "title": "FOMC Economic Projections",
+      "datetime": "2026-12-09T14:00:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    },
+    {
+      "title": "FOMC Statement",
+      "datetime": "2026-12-09T14:00:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    },
+    {
+      "title": "FOMC Press Conference",
+      "datetime": "2026-12-09T14:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    },
+    {
+      "title": "Core CPI m/m",
+      "datetime": "2026-12-10T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "0.2%",
+      "previous": "0.3%"
+    },
+    {
+      "title": "Core CPI y/y",
+      "datetime": "2026-12-10T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "2.9%",
+      "previous": "2.6%"
+    },
+    {
+      "title": "CPI m/m",
+      "datetime": "2026-12-10T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "-0.1%",
+      "previous": "0.4%"
+    },
+    {
+      "title": "CPI y/y",
+      "datetime": "2026-12-10T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "3.7%",
+      "previous": "3.7%"
+    },
+    {
+      "title": "FOMC Member Waller Speaks",
+      "datetime": "2026-12-11T14:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    }
+  ],
+  "errors": []
+}
