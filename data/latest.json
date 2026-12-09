@@ -1,6 +1,6 @@
 {
-  "session_date": "2026-12-07",
-  "generated_at_utc": "2026-12-08T07:09:38+00:00",
+  "session_date": "2026-12-08",
+  "generated_at_utc": "2026-12-09T05:53:23+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
@@ -11,45 +11,45 @@
     {
       "ticker": "^GSPC",
       "name": "S&P 500",
-      "close": 7222.54,
-      "prev_close": 7297.0698,
-      "change": -74.5298,
-      "change_pct": -1.02,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 7257.0801,
+      "prev_close": 7222.54,
+      "change": 34.54,
+      "change_pct": 0.48,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "^DJI",
       "name": "Dow Jones Industrial Average",
-      "close": 50420.6094,
-      "prev_close": 50760.7891,
-      "change": -340.1797,
-      "change_pct": -0.67,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 50738.8008,
+      "prev_close": 50420.6094,
+      "change": 318.1914,
+      "change_pct": 0.63,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "^IXIC",
       "name": "Nasdaq Composite",
-      "close": 23826.0391,
-      "prev_close": 24186.7793,
-      "change": -360.7402,
-      "change_pct": -1.49,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 24026.1094,
+      "prev_close": 23826.0391,
+      "change": 200.0703,
+      "change_pct": 0.84,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "^RUT",
       "name": "Russell 2000",
-      "close": 2725.26,
-      "prev_close": 2772.9099,
-      "change": -47.6499,
-      "change_pct": -1.72,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 2716.49,
+      "prev_close": 2725.26,
+      "change": -8.77,
+      "change_pct": -0.32,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     }
   ],
@@ -57,217 +57,225 @@
     {
       "ticker": "NVDA",
       "name": "Nvidia",
-      "close": 130.87,
-      "prev_close": 138.81,
-      "change": -7.94,
-      "change_pct": -5.72,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 129.86,
+      "prev_close": 130.87,
+      "change": -1.01,
+      "change_pct": -0.77,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "GOOG",
       "name": "Alphabet",
-      "close": 283.98,
-      "prev_close": 281.75,
-      "change": 2.23,
-      "change_pct": 0.79,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 280.06,
+      "prev_close": 283.98,
+      "change": -3.92,
+      "change_pct": -1.38,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "AAPL",
       "name": "Apple",
-      "close": 349.46,
-      "prev_close": 345.87,
-      "change": 3.59,
-      "change_pct": 1.04,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 354.05,
+      "prev_close": 349.46,
+      "change": 4.59,
+      "change_pct": 1.31,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "MSFT",
       "name": "Microsoft",
-      "close": 458.57,
-      "prev_close": 450.0,
-      "change": 8.57,
-      "change_pct": 1.9,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 476.88,
+      "prev_close": 458.57,
+      "change": 18.31,
+      "change_pct": 3.99,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "SPCX",
       "name": "SPCX",
-      "close": 128.2,
-      "prev_close": 132.01,
-      "change": -3.81,
-      "change_pct": -2.89,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 135.13,
+      "prev_close": 128.2,
+      "change": 6.93,
+      "change_pct": 5.41,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "AMZN",
       "name": "Amazon",
-      "close": 255.26,
-      "prev_close": 254.52,
-      "change": 0.74,
-      "change_pct": 0.29,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 259.43,
+      "prev_close": 255.26,
+      "change": 4.17,
+      "change_pct": 1.63,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "META",
       "name": "Meta Platforms",
-      "close": 650.6,
-      "prev_close": 625.7,
-      "change": 24.9,
-      "change_pct": 3.98,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 660.62,
+      "prev_close": 650.6,
+      "change": 10.02,
+      "change_pct": 1.54,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "TSLA",
       "name": "Tesla",
-      "close": 368.12,
-      "prev_close": 410.65,
-      "change": -42.53,
-      "change_pct": -10.36,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 364.7,
+      "prev_close": 368.12,
+      "change": -3.42,
+      "change_pct": -0.93,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "AVGO",
       "name": "Broadcom",
-      "close": 310.22,
-      "prev_close": 317.18,
-      "change": -6.96,
-      "change_pct": -2.19,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 312.04,
+      "prev_close": 310.22,
+      "change": 1.82,
+      "change_pct": 0.59,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     },
     {
       "ticker": "MU",
       "name": "Micron Technology",
-      "close": 678.12,
-      "prev_close": 727.08,
-      "change": -48.96,
-      "change_pct": -6.73,
-      "close_date": "2026-12-07",
-      "prev_date": "2026-12-04",
+      "close": 665.15,
+      "prev_close": 678.12,
+      "change": -12.97,
+      "change_pct": -1.91,
+      "close_date": "2026-12-08",
+      "prev_date": "2026-12-07",
       "stale": false
     }
   ],
   "yields": {
     "2y": {
-      "yield": 4.79,
+      "yield": 4.83,
       "prev_yield": 4.79,
-      "change_bp": 0.0,
-      "close_date": "2026-12-07",
+      "change_bp": 4.0,
+      "close_date": "2026-12-08",
       "source": "US Treasury par yield curve"
     },
     "5y": {
-      "yield": 4.84,
-      "prev_yield": 4.85,
-      "change_bp": -1.0,
-      "close_date": "2026-12-07",
+      "yield": 4.85,
+      "prev_yield": 4.84,
+      "change_bp": 1.0,
+      "close_date": "2026-12-08",
       "source": "US Treasury par yield curve"
     },
     "10y": {
       "yield": 5.01,
       "prev_yield": 5.01,
       "change_bp": 0.0,
-      "close_date": "2026-12-07",
+      "close_date": "2026-12-08",
       "source": "US Treasury par yield curve"
     },
     "30y": {
-      "yield": 5.37,
+      "yield": 5.38,
       "prev_yield": 5.37,
-      "change_bp": 0.0,
-      "close_date": "2026-12-07",
+      "change_bp": 1.0,
+      "close_date": "2026-12-08",
       "source": "US Treasury par yield curve"
     }
   },
   "movers": [
     {
-      "ticker": "AGXI",
-      "name": "Ace Green Holdings, Inc. Common Stock",
-      "close": 130.0,
-      "change_pct": 480.88,
-      "market_cap": 4236155136
-    },
-    {
-      "ticker": "MOD",
-      "name": "Modexus Solutions, Inc.",
-      "close": 189.06,
-      "change_pct": 32.59,
-      "market_cap": 10057409536
-    },
-    {
-      "ticker": "BLSH",
-      "name": "Bullish",
-      "close": 19.98,
-      "change_pct": 14.17,
-      "market_cap": 3029934080
-    },
-    {
-      "ticker": "MMSI",
-      "name": "Merit Medical Systems, Inc.",
-      "close": 91.09,
-      "change_pct": 10.04,
-      "market_cap": 5457660928
-    },
-    {
-      "ticker": "BHFAP",
-      "name": "Brighthouse Financial, Inc. - D",
-      "close": 12.99,
-      "change_pct": 9.62,
-      "market_cap": null
-    },
-    {
       "ticker": "FRHC",
       "name": "Freedom Holding Corp.",
-      "close": 143.02,
-      "change_pct": 9.17,
-      "market_cap": 9125361664
+      "close": 172.6,
+      "change_pct": 20.68,
+      "market_cap": 11012707328
     },
     {
-      "ticker": "RBLX",
-      "name": "Roblox Corporation",
-      "close": 64.5,
-      "change_pct": 7.97,
-      "market_cap": 46163509248
+      "ticker": "MANU",
+      "name": "Manchester",
+      "close": 24.26,
+      "change_pct": 13.9,
+      "market_cap": 4184641280
     },
     {
-      "ticker": "COIN",
-      "name": "Coinbase Global, Inc.",
-      "close": 98.55,
-      "change_pct": 7.92,
-      "market_cap": 26092435456
+      "ticker": "UNFI",
+      "name": "United Natural Foods, Inc.",
+      "close": 55.39,
+      "change_pct": 13.85,
+      "market_cap": 3326343936
     },
     {
-      "ticker": "MAT",
-      "name": "Mattel, Inc.",
-      "close": 14.78,
-      "change_pct": 7.41,
-      "market_cap": 4219689984
+      "ticker": "WLY",
+      "name": "John Wiley & Sons, Inc.",
+      "close": 53.32,
+      "change_pct": 13.33,
+      "market_cap": 2702467072
     },
     {
-      "ticker": "SM",
-      "name": "SM Energy Company",
-      "close": 31.74,
-      "change_pct": 7.23,
-      "market_cap": 7459512320
+      "ticker": "CHTR",
+      "name": "Charter Communications, Inc.",
+      "close": 178.39,
+      "change_pct": 11.48,
+      "market_cap": 31941005312
+    },
+    {
+      "ticker": "APP",
+      "name": "Applovin Corporation",
+      "close": 433.38,
+      "change_pct": 11.4,
+      "market_cap": 143588360192
+    },
+    {
+      "ticker": "SAIL",
+      "name": "SailPoint, Inc.",
+      "close": 26.19,
+      "change_pct": 11.12,
+      "market_cap": 14952175616
+    },
+    {
+      "ticker": "ATEN",
+      "name": "A10 Networks, Inc.",
+      "close": 40.22,
+      "change_pct": 9.71,
+      "market_cap": 3101186560
+    },
+    {
+      "ticker": "FTNT",
+      "name": "Fortinet, Inc.",
+      "close": 184.555,
+      "change_pct": 9.6,
+      "market_cap": 135594352640
+    },
+    {
+      "ticker": "OC",
+      "name": "Owens Corning Inc",
+      "close": 131.22,
+      "change_pct": 9.52,
+      "market_cap": 10120724480
     }
   ],
   "calendar": [
+    {
+      "title": "Treasury Sec Bessent Speaks",
+      "datetime": "2026-12-08T09:30:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    },
     {
       "title": "Federal Funds Rate",
       "datetime": "2026-12-09T14:00:00-05:00",
