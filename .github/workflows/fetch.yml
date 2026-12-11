@@ -4,12 +4,12 @@ on:
   schedule:
     # 21:23 UTC Mon-Fri = 05:23 HKT Tue-Sat, after the 4pm ET close in both
     # EST and EDT. Minute 23 avoids the top-of-hour queue on GitHub's scheduler.
-    - cron: "23 21 * * 1-5"
+    - cron: "23 21 * * 0-5"
     # Backups: GitHub sometimes skips scheduled runs. Each run exits early
     # if today's session is already in data/latest.json and was written in
     # the last few hours.
-    - cron: "37 21 * * 1-5"
-    - cron: "47 21 * * 1-5"
+    - cron: "37 21 * * 0-5"
+    - cron: "47 21 * * 0-5"
   workflow_dispatch: {}
 
 permissions:
