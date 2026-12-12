@@ -1,6 +1,6 @@
 {
   "session_date": "2026-12-11",
-  "generated_at_utc": "2026-12-12T03:53:33+00:00",
+  "generated_at_utc": "2026-12-12T11:17:00+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
@@ -44,9 +44,9 @@
     {
       "ticker": "^RUT",
       "name": "Russell 2000",
-      "close": 2646.1592,
+      "close": 2646.1599,
       "prev_close": 2653.03,
-      "change": -6.8708,
+      "change": -6.8701,
       "change_pct": -0.26,
       "close_date": "2026-12-11",
       "prev_date": "2026-12-10",
