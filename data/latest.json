@@ -1,6 +1,6 @@
 {
   "session_date": "2026-12-11",
-  "generated_at_utc": "2026-12-12T11:17:00+00:00",
+  "generated_at_utc": "2026-12-14T09:35:14+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
@@ -269,84 +269,60 @@
   ],
   "calendar": [
     {
-      "title": "Treasury Sec Bessent Speaks",
-      "datetime": "2026-12-08T09:30:00-05:00",
-      "impact": "Medium",
-      "actual": null,
-      "forecast": null,
-      "previous": null
-    },
-    {
-      "title": "Federal Funds Rate",
-      "datetime": "2026-12-09T14:00:00-05:00",
-      "impact": "High",
-      "actual": null,
-      "forecast": "4.25%",
-      "previous": "4.00%"
-    },
-    {
-      "title": "FOMC Economic Projections",
-      "datetime": "2026-12-09T14:00:00-05:00",
-      "impact": "High",
-      "actual": null,
-      "forecast": null,
-      "previous": null
-    },
-    {
-      "title": "FOMC Statement",
-      "datetime": "2026-12-09T14:00:00-05:00",
-      "impact": "High",
-      "actual": null,
-      "forecast": null,
-      "previous": null
-    },
-    {
-      "title": "FOMC Press Conference",
-      "datetime": "2026-12-09T14:30:00-05:00",
-      "impact": "High",
-      "actual": null,
-      "forecast": null,
-      "previous": null
-    },
-    {
-      "title": "Core CPI m/m",
-      "datetime": "2026-12-10T08:30:00-05:00",
+      "title": "Core PPI m/m",
+      "datetime": "2026-12-15T08:30:00-05:00",
       "impact": "High",
       "actual": null,
       "forecast": "0.2%",
       "previous": "0.3%"
     },
     {
-      "title": "Core CPI y/y",
-      "datetime": "2026-12-10T08:30:00-05:00",
+      "title": "PPI m/m",
+      "datetime": "2026-12-15T08:30:00-05:00",
       "impact": "High",
       "actual": null,
-      "forecast": "2.9%",
-      "previous": "2.6%"
+      "forecast": "-0.2%",
+      "previous": "0.3%"
     },
     {
-      "title": "CPI m/m",
-      "datetime": "2026-12-10T08:30:00-05:00",
+      "title": "Core Retail Sales m/m",
+      "datetime": "2026-12-16T08:30:00-05:00",
       "impact": "High",
       "actual": null,
       "forecast": "-0.1%",
-      "previous": "0.4%"
+      "previous": "0.6%"
     },
     {
-      "title": "CPI y/y",
-      "datetime": "2026-12-10T08:30:00-05:00",
+      "title": "Retail Sales m/m",
+      "datetime": "2026-12-16T08:30:00-05:00",
       "impact": "High",
       "actual": null,
-      "forecast": "3.7%",
-      "previous": "3.7%"
+      "forecast": "0.0%",
+      "previous": "0.2%"
     },
     {
-      "title": "FOMC Member Waller Speaks",
-      "datetime": "2026-12-11T14:00:00-05:00",
+      "title": "Philly Fed Manufacturing Index",
+      "datetime": "2026-12-17T08:30:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "11.8",
+      "previous": "6.3"
+    },
+    {
+      "title": "Revised UoM Consumer Sentiment",
+      "datetime": "2026-12-18T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "55.8",
+      "previous": "55.7"
+    },
+    {
+      "title": "Revised UoM Inflation Expectations",
+      "datetime": "2026-12-18T10:00:00-05:00",
       "impact": "Medium",
       "actual": null,
       "forecast": null,
-      "previous": null
+      "previous": "3.5%"
     }
   ],
   "errors": []
