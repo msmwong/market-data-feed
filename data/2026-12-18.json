@@ -1,0 +1,329 @@
+{
+  "session_date": "2026-12-18",
+  "generated_at_utc": "2026-12-19T00:44:36+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7301.3301,
+      "prev_close": 7196.6001,
+      "change": 104.73,
+      "change_pct": 1.46,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 49574.6289,
+      "prev_close": 48973.7891,
+      "change": 600.8398,
+      "change_pct": 1.23,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 24888.1797,
+      "prev_close": 24420.1797,
+      "change": 468.0,
+      "change_pct": 1.92,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2687.1677,
+      "prev_close": 2667.8601,
+      "change": 19.3076,
+      "change_pct": 0.72,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 141.22,
+      "prev_close": 137.77,
+      "change": 3.45,
+      "change_pct": 2.5,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 278.61,
+      "prev_close": 275.29,
+      "change": 3.32,
+      "change_pct": 1.21,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 337.76,
+      "prev_close": 328.73,
+      "change": 9.03,
+      "change_pct": 2.75,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 452.15,
+      "prev_close": 439.2,
+      "change": 12.95,
+      "change_pct": 2.95,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 154.0,
+      "prev_close": 152.41,
+      "change": 1.59,
+      "change_pct": 1.04,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 264.38,
+      "prev_close": 259.43,
+      "change": 4.95,
+      "change_pct": 1.91,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 712.46,
+      "prev_close": 703.8,
+      "change": 8.66,
+      "change_pct": 1.23,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 393.33,
+      "prev_close": 376.03,
+      "change": 17.3,
+      "change_pct": 4.6,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 391.05,
+      "prev_close": 389.05,
+      "change": 2.0,
+      "change_pct": 0.51,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 806.37,
+      "prev_close": 859.81,
+      "change": -53.44,
+      "change_pct": -6.22,
+      "close_date": "2026-12-18",
+      "prev_date": "2026-12-17",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": 4.81,
+      "prev_yield": 4.81,
+      "change_bp": 0.0,
+      "close_date": "2026-12-18",
+      "source": "US Treasury par yield curve"
+    },
+    "5y": {
+      "yield": 4.82,
+      "prev_yield": 4.82,
+      "change_bp": 0.0,
+      "close_date": "2026-12-18",
+      "source": "US Treasury par yield curve"
+    },
+    "10y": {
+      "yield": 4.98,
+      "prev_yield": 4.99,
+      "change_bp": -1.0,
+      "close_date": "2026-12-18",
+      "source": "US Treasury par yield curve"
+    },
+    "30y": {
+      "yield": 5.37,
+      "prev_yield": 5.38,
+      "change_bp": -1.0,
+      "close_date": "2026-12-18",
+      "source": "US Treasury par yield curve"
+    }
+  },
+  "movers": [
+    {
+      "ticker": "LBTYB",
+      "name": "Liberty Global Ltd.",
+      "close": 17.0,
+      "change_pct": 22.3,
+      "market_cap": 5650659328
+    },
+    {
+      "ticker": "RGTI",
+      "name": "Rigetti Computing, Inc.",
+      "close": 13.21,
+      "change_pct": 17.42,
+      "market_cap": 4528163328
+    },
+    {
+      "ticker": "QNT",
+      "name": "Quantinuum Inc.",
+      "close": 67.7,
+      "change_pct": 16.24,
+      "market_cap": 18136438784
+    },
+    {
+      "ticker": "ANT",
+      "name": "Anthropic, PBC",
+      "close": 155.07,
+      "change_pct": 12.78,
+      "market_cap": 2072765399040
+    },
+    {
+      "ticker": "FLY",
+      "name": "Firefly Aerospace Inc.",
+      "close": 21.27,
+      "change_pct": 12.24,
+      "market_cap": 3653246720
+    },
+    {
+      "ticker": "QBTS",
+      "name": "D-Wave Quantum Inc.",
+      "close": 10.42,
+      "change_pct": 11.8,
+      "market_cap": 3960256512
+    },
+    {
+      "ticker": "DAN",
+      "name": "Dana Incorporated",
+      "close": 20.95,
+      "change_pct": 11.67,
+      "market_cap": 2043191040
+    },
+    {
+      "ticker": "IONQ",
+      "name": "IonQ, Inc.",
+      "close": 36.72,
+      "change_pct": 11.1,
+      "market_cap": 16997023744
+    },
+    {
+      "ticker": "LUMN",
+      "name": "Lumen Technologies, Inc.",
+      "close": 5.3,
+      "change_pct": 9.73,
+      "market_cap": 5464526336
+    },
+    {
+      "ticker": "RBRK",
+      "name": "Rubrik, Inc.",
+      "close": 131.25,
+      "change_pct": 9.67,
+      "market_cap": 27454056448
+    }
+  ],
+  "calendar": [
+    {
+      "title": "Core PPI m/m",
+      "datetime": "2026-12-15T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "0.2%",
+      "previous": "0.3%"
+    },
+    {
+      "title": "PPI m/m",
+      "datetime": "2026-12-15T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "-0.1%",
+      "previous": "0.3%"
+    },
+    {
+      "title": "Core Retail Sales m/m",
+      "datetime": "2026-12-16T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "-0.1%",
+      "previous": "0.6%"
+    },
+    {
+      "title": "Retail Sales m/m",
+      "datetime": "2026-12-16T08:30:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": "0.0%",
+      "previous": "0.2%"
+    },
+    {
+      "title": "Philly Fed Manufacturing Index",
+      "datetime": "2026-12-17T08:30:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "12.3",
+      "previous": "6.3"
+    },
+    {
+      "title": "Revised UoM Consumer Sentiment",
+      "datetime": "2026-12-18T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "55.8",
+      "previous": "55.7"
+    },
+    {
+      "title": "Revised UoM Inflation Expectations",
+      "datetime": "2026-12-18T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": "3.5%"
+    }
+  ],
+  "errors": []
+}
