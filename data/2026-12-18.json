@@ -1,6 +1,6 @@
 {
   "session_date": "2026-12-18",
-  "generated_at_utc": "2026-12-19T00:44:36+00:00",
+  "generated_at_utc": "2026-12-20T23:13:52+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
@@ -44,9 +44,9 @@
     {
       "ticker": "^RUT",
       "name": "Russell 2000",
-      "close": 2687.1677,
+      "close": 2687.1699,
       "prev_close": 2667.8601,
-      "change": 19.3076,
+      "change": 19.3098,
       "change_pct": 0.72,
       "close_date": "2026-12-18",
       "prev_date": "2026-12-17",
@@ -269,60 +269,36 @@
   ],
   "calendar": [
     {
-      "title": "Core PPI m/m",
-      "datetime": "2026-12-15T08:30:00-05:00",
+      "title": "CB Consumer Confidence",
+      "datetime": "2026-12-22T10:00:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": "101.6",
+      "previous": "103.3"
+    },
+    {
+      "title": "Core PCE Price Index m/m",
+      "datetime": "2026-12-23T08:30:00-05:00",
       "impact": "High",
       "actual": null,
       "forecast": "0.2%",
       "previous": "0.3%"
     },
     {
-      "title": "PPI m/m",
-      "datetime": "2026-12-15T08:30:00-05:00",
+      "title": "Final GDP q/q",
+      "datetime": "2026-12-23T08:30:00-05:00",
       "impact": "High",
       "actual": null,
-      "forecast": "-0.1%",
-      "previous": "0.3%"
+      "forecast": "4.3%",
+      "previous": "4.3%"
     },
     {
-      "title": "Core Retail Sales m/m",
-      "datetime": "2026-12-16T08:30:00-05:00",
-      "impact": "High",
-      "actual": null,
-      "forecast": "-0.1%",
-      "previous": "0.6%"
-    },
-    {
-      "title": "Retail Sales m/m",
-      "datetime": "2026-12-16T08:30:00-05:00",
-      "impact": "High",
-      "actual": null,
-      "forecast": "0.0%",
-      "previous": "0.2%"
-    },
-    {
-      "title": "Philly Fed Manufacturing Index",
-      "datetime": "2026-12-17T08:30:00-05:00",
+      "title": "Final GDP Price Index q/q",
+      "datetime": "2026-12-23T08:30:00-05:00",
       "impact": "Medium",
       "actual": null,
-      "forecast": "12.3",
-      "previous": "6.3"
-    },
-    {
-      "title": "Revised UoM Consumer Sentiment",
-      "datetime": "2026-12-18T10:00:00-05:00",
-      "impact": "Medium",
-      "actual": null,
-      "forecast": "55.8",
-      "previous": "55.7"
-    },
-    {
-      "title": "Revised UoM Inflation Expectations",
-      "datetime": "2026-12-18T10:00:00-05:00",
-      "impact": "Medium",
-      "actual": null,
-      "forecast": null,
-      "previous": "3.5%"
+      "forecast": "1.9%",
+      "previous": "1.9%"
     }
   ],
   "errors": []
