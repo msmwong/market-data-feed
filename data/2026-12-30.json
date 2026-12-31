@@ -1,0 +1,299 @@
+{
+  "session_date": "2026-12-30",
+  "generated_at_utc": "2026-12-31T01:48:54+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7331.4399,
+      "prev_close": 7393.3999,
+      "change": -61.96,
+      "change_pct": -0.84,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 49962.5117,
+      "prev_close": 50455.9414,
+      "change": -493.4297,
+      "change_pct": -0.98,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 24729.8184,
+      "prev_close": 24936.3301,
+      "change": -206.5117,
+      "change_pct": -0.83,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2645.1746,
+      "prev_close": 2686.3301,
+      "change": -41.1555,
+      "change_pct": -1.53,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 136.67,
+      "prev_close": 140.11,
+      "change": -3.44,
+      "change_pct": -2.46,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 278.39,
+      "prev_close": 281.75,
+      "change": -3.36,
+      "change_pct": -1.19,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 339.98,
+      "prev_close": 343.4,
+      "change": -3.42,
+      "change_pct": -1.0,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 462.17,
+      "prev_close": 461.84,
+      "change": 0.33,
+      "change_pct": 0.07,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 151.0,
+      "prev_close": 154.5,
+      "change": -3.5,
+      "change_pct": -2.27,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 271.84,
+      "prev_close": 273.99,
+      "change": -2.15,
+      "change_pct": -0.78,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 705.19,
+      "prev_close": 722.07,
+      "change": -16.88,
+      "change_pct": -2.34,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 387.54,
+      "prev_close": 384.24,
+      "change": 3.3,
+      "change_pct": 0.86,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 393.69,
+      "prev_close": 397.98,
+      "change": -4.29,
+      "change_pct": -1.08,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 698.22,
+      "prev_close": 712.35,
+      "change": -14.13,
+      "change_pct": -1.98,
+      "close_date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "via": "regularMarketPrice",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": 4.83,
+      "prev_yield": 4.85,
+      "change_bp": -2.0,
+      "close_date": "2026-12-30",
+      "source": "US Treasury par yield curve"
+    },
+    "5y": {
+      "yield": 4.87,
+      "prev_yield": 4.89,
+      "change_bp": -2.0,
+      "close_date": "2026-12-30",
+      "source": "US Treasury par yield curve"
+    },
+    "10y": {
+      "yield": 5.06,
+      "prev_yield": 5.07,
+      "change_bp": -1.0,
+      "close_date": "2026-12-30",
+      "source": "US Treasury par yield curve"
+    },
+    "30y": {
+      "yield": 5.47,
+      "prev_yield": 5.46,
+      "change_bp": 1.0,
+      "close_date": "2026-12-30",
+      "source": "US Treasury par yield curve"
+    }
+  },
+  "movers": [
+    {
+      "ticker": "RGC",
+      "name": "Regencell Bioscience Holdings L",
+      "close": 5.34,
+      "change_pct": 16.34,
+      "market_cap": 2648022784
+    },
+    {
+      "ticker": "AVPT",
+      "name": "AvePoint, Inc.",
+      "close": 22.04,
+      "change_pct": 13.49,
+      "market_cap": 4630090240
+    },
+    {
+      "ticker": "BB",
+      "name": "BlackBerry Limited",
+      "close": 14.46,
+      "change_pct": 11.66,
+      "market_cap": 8444959232
+    },
+    {
+      "ticker": "RBRK",
+      "name": "Rubrik, Inc.",
+      "close": 164.62,
+      "change_pct": 10.17,
+      "market_cap": 34434183168
+    },
+    {
+      "ticker": "NTSK",
+      "name": "Netskope, Inc.",
+      "close": 44.88,
+      "change_pct": 8.17,
+      "market_cap": 18696052736
+    },
+    {
+      "ticker": "S",
+      "name": "SentinelOne, Inc.",
+      "close": 39.41,
+      "change_pct": 7.74,
+      "market_cap": 13671983104
+    },
+    {
+      "ticker": "FSLY",
+      "name": "Fastly, Inc.",
+      "close": 21.67,
+      "change_pct": 6.7,
+      "market_cap": 3493203968
+    },
+    {
+      "ticker": "IONQ",
+      "name": "IonQ, Inc.",
+      "close": 33.92,
+      "change_pct": 5.83,
+      "market_cap": 15700953088
+    },
+    {
+      "ticker": "SNAP",
+      "name": "Snap Inc.",
+      "close": 5.9,
+      "change_pct": 5.73,
+      "market_cap": 10186803200
+    },
+    {
+      "ticker": "RDWR",
+      "name": "Radware Ltd.",
+      "close": 52.54,
+      "change_pct": 5.67,
+      "market_cap": 2211013888
+    }
+  ],
+  "calendar": [
+    {
+      "title": "President Trump Speaks",
+      "datetime": "2026-12-28T09:30:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    },
+    {
+      "title": "FOMC Meeting Minutes",
+      "datetime": "2026-12-30T14:00:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    }
+  ],
+  "errors": []
+}
