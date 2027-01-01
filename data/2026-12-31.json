@@ -1,0 +1,299 @@
+{
+  "session_date": "2026-12-31",
+  "generated_at_utc": "2027-01-01T01:59:24+00:00",
+  "sources": {
+    "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
+    "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
+    "movers": "Yahoo Finance day_gainers screener, price >= $5, mkt cap >= $2bn",
+    "calendar": "Forex Factory weekly calendar, USD high/medium impact"
+  },
+  "indices": [
+    {
+      "ticker": "^GSPC",
+      "name": "S&P 500",
+      "close": 7265.6099,
+      "prev_close": 7331.4399,
+      "change": -65.8301,
+      "change_pct": -0.9,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "stale": false
+    },
+    {
+      "ticker": "^DJI",
+      "name": "Dow Jones Industrial Average",
+      "close": 49520.7812,
+      "prev_close": 49962.5117,
+      "change": -441.7305,
+      "change_pct": -0.88,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "stale": false
+    },
+    {
+      "ticker": "^IXIC",
+      "name": "Nasdaq Composite",
+      "close": 24493.168,
+      "prev_close": 24729.8203,
+      "change": -236.6523,
+      "change_pct": -0.96,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "stale": false
+    },
+    {
+      "ticker": "^RUT",
+      "name": "Russell 2000",
+      "close": 2621.4421,
+      "prev_close": 2645.1799,
+      "change": -23.7378,
+      "change_pct": -0.9,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "stale": false
+    }
+  ],
+  "top10": [
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "close": 134.85,
+      "prev_close": 136.67,
+      "change": -1.82,
+      "change_pct": -1.33,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet",
+      "close": 277.68,
+      "prev_close": 278.39,
+      "change": -0.71,
+      "change_pct": -0.26,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "close": 337.33,
+      "prev_close": 339.98,
+      "change": -2.65,
+      "change_pct": -0.78,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "close": 457.31,
+      "prev_close": 462.17,
+      "change": -4.86,
+      "change_pct": -1.05,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SPCX",
+      "close": 152.34,
+      "prev_close": 151.0,
+      "change": 1.34,
+      "change_pct": 0.89,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "close": 270.02,
+      "prev_close": 271.84,
+      "change": -1.82,
+      "change_pct": -0.67,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "close": 703.13,
+      "prev_close": 705.19,
+      "change": -2.06,
+      "change_pct": -0.29,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "close": 389.99,
+      "prev_close": 387.54,
+      "change": 2.45,
+      "change_pct": 0.63,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "close": 386.85,
+      "prev_close": 393.69,
+      "change": -6.84,
+      "change_pct": -1.74,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "close": 680.03,
+      "prev_close": 698.22,
+      "change": -18.19,
+      "change_pct": -2.61,
+      "close_date": "2026-12-31",
+      "prev_date": "2026-12-30",
+      "via": "regularMarketPrice",
+      "stale": false
+    }
+  ],
+  "yields": {
+    "2y": {
+      "yield": 4.98,
+      "prev_yield": 4.83,
+      "change_bp": 15.0,
+      "close_date": "2026-12-31",
+      "source": "US Treasury par yield curve"
+    },
+    "5y": {
+      "yield": 5.04,
+      "prev_yield": 4.87,
+      "change_bp": 17.0,
+      "close_date": "2026-12-31",
+      "source": "US Treasury par yield curve"
+    },
+    "10y": {
+      "yield": 5.21,
+      "prev_yield": 5.06,
+      "change_bp": 15.0,
+      "close_date": "2026-12-31",
+      "source": "US Treasury par yield curve"
+    },
+    "30y": {
+      "yield": 5.59,
+      "prev_yield": 5.47,
+      "change_bp": 12.0,
+      "close_date": "2026-12-31",
+      "source": "US Treasury par yield curve"
+    }
+  },
+  "movers": [
+    {
+      "ticker": "TGB",
+      "name": "Trekor Metals Limited",
+      "close": 7.19,
+      "change_pct": 24.18,
+      "market_cap": 2637117184
+    },
+    {
+      "ticker": "HBM",
+      "name": "Hudbay Minerals Inc.",
+      "close": 20.44,
+      "change_pct": 13.05,
+      "market_cap": 9078443008
+    },
+    {
+      "ticker": "FCX",
+      "name": "Freeport-McMoRan, Inc.",
+      "close": 56.3,
+      "change_pct": 12.53,
+      "market_cap": 80786898944
+    },
+    {
+      "ticker": "JSM",
+      "name": "Navient Corporation - 6% Senior",
+      "close": 12.35,
+      "change_pct": 7.48,
+      "market_cap": null
+    },
+    {
+      "ticker": "SLS",
+      "name": "SELLAS Life Sciences Group, Inc",
+      "close": 10.24,
+      "change_pct": 7.45,
+      "market_cap": 2223394560
+    },
+    {
+      "ticker": "KC",
+      "name": "Kingsoft Cloud Holdings Limited",
+      "close": 6.68,
+      "change_pct": 5.53,
+      "market_cap": 2053812608
+    },
+    {
+      "ticker": "HCM",
+      "name": "HUTCHMED (China) Limited",
+      "close": 14.45,
+      "change_pct": 5.24,
+      "market_cap": 2511918592
+    },
+    {
+      "ticker": "AGLT",
+      "name": "Agility Robotics, Inc.",
+      "close": 13.97,
+      "change_pct": 5.04,
+      "market_cap": 3381995776
+    },
+    {
+      "ticker": "ERO",
+      "name": "Ero Copper Corp.",
+      "close": 20.19,
+      "change_pct": 4.99,
+      "market_cap": 2108223872
+    },
+    {
+      "ticker": "PSLV",
+      "name": "\"Sprott Physical Silver Trust\"",
+      "close": 13.52,
+      "change_pct": 4.64,
+      "market_cap": 8220874240
+    }
+  ],
+  "calendar": [
+    {
+      "title": "President Trump Speaks",
+      "datetime": "2026-12-28T09:30:00-05:00",
+      "impact": "Medium",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    },
+    {
+      "title": "FOMC Meeting Minutes",
+      "datetime": "2026-12-30T14:00:00-05:00",
+      "impact": "High",
+      "actual": null,
+      "forecast": null,
+      "previous": null
+    }
+  ],
+  "errors": []
+}
