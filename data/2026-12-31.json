@@ -1,6 +1,6 @@
 {
   "session_date": "2026-12-31",
-  "generated_at_utc": "2027-01-01T01:59:24+00:00",
+  "generated_at_utc": "2027-01-02T02:05:02+00:00",
   "sources": {
     "prices": "Yahoo Finance daily bars via yfinance (regular-session close)",
     "yields": "U.S. Treasury daily par yield curve (CSV or XML); Yahoo ^FVX/^TNX/^TYX, 2y from CNBC US2Y or FRED DGS2",
@@ -33,9 +33,9 @@
     {
       "ticker": "^IXIC",
       "name": "Nasdaq Composite",
-      "close": 24493.168,
+      "close": 24493.1699,
       "prev_close": 24729.8203,
-      "change": -236.6523,
+      "change": -236.6504,
       "change_pct": -0.96,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
@@ -44,9 +44,9 @@
     {
       "ticker": "^RUT",
       "name": "Russell 2000",
-      "close": 2621.4421,
+      "close": 2621.4399,
       "prev_close": 2645.1799,
-      "change": -23.7378,
+      "change": -23.74,
       "change_pct": -0.9,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
@@ -63,7 +63,6 @@
       "change_pct": -1.33,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -75,7 +74,6 @@
       "change_pct": -0.26,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -87,7 +85,6 @@
       "change_pct": -0.78,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -99,7 +96,6 @@
       "change_pct": -1.05,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -111,7 +107,6 @@
       "change_pct": 0.89,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -123,7 +118,6 @@
       "change_pct": -0.67,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -135,7 +129,6 @@
       "change_pct": -0.29,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -147,7 +140,6 @@
       "change_pct": 0.63,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -159,7 +151,6 @@
       "change_pct": -1.74,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     },
     {
@@ -167,11 +158,10 @@
       "name": "Micron Technology",
       "close": 680.03,
       "prev_close": 698.22,
-      "change": -18.19,
+      "change": -18.1899,
       "change_pct": -2.61,
       "close_date": "2026-12-31",
       "prev_date": "2026-12-30",
-      "via": "regularMarketPrice",
       "stale": false
     }
   ],
